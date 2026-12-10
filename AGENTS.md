@@ -127,6 +127,7 @@ The safety layer is the code that every chat message passes through before a mod
 
 - No route calls a provider adapter directly. Every model call goes through the chat service. A test fails when another module calls an adapter.
 - A refusal (no consent, ended conversation, blank message) is decided before the event stream starts, so that it arrives as a normal status code.
+- A conversation takes one message at a time. `accept_message` marks the conversation as waiting for an answer, and a second message gets 429 until the answer is stored, fails or is stopped. Do not store a user turn or call a model around this wait.
 - `app/providers/registry.py` builds the adapter for a model config. A key is read from the environment variable that the config names. A model that cannot be called is never drawn.
 - The shared system prompt is stored in the database and versioned. Never edit a stored version; add a new one. Each conversation records the version it used.
 - The red-flag check runs on every user message before the model call. It does not depend on the model and it runs even when the model call fails.

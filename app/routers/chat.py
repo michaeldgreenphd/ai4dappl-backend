@@ -19,6 +19,7 @@ from app.chat.consent import ConsentRequiredError, load_consent_document, requir
 from app.chat.rotation import NoActiveModelError
 from app.chat.service import (
     AcceptedMessage,
+    AnswerPendingError,
     NoSystemPromptError,
     accept_message,
     close_if_idle,
@@ -172,10 +173,13 @@ def accepted_message(
         )
     try:
         return accept_message(db, conversation, text, rules)
-    except IntegrityError:
+    except (AnswerPendingError, IntegrityError):
+        # 429 and not 409: on this route 409 means that the conversation takes
+        # no further message at all. This refusal ends when the answer is stored.
         db.rollback()
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "Wait for the answer before you send another message."
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Wait for the answer before you send another message.",
         ) from None
 
 

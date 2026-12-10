@@ -124,6 +124,9 @@ class Conversation(Base):
     scenario_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     last_activity_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # Set while the answer to the latest message of a live chat is being
+    # written. The chat takes no further message during that time.
+    answer_started_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
     created_by: Mapped[User] = relationship()
     assigned_model: Mapped[ModelConfig | None] = relationship()

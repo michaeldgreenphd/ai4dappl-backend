@@ -6,6 +6,9 @@ For every message the order is:
 1. The route checks the consent and that the conversation is open.
 2. accept_message stores the user turn and runs the red-flag check on it. The
    hits are stored before any model call, so they exist when the call fails.
+   It also marks the conversation as waiting for an answer. A conversation
+   that waits takes no further message, so two answers are never written at
+   the same time.
 3. stream_answer sends the user turn and, on a hit, the emergency guidance.
    Only then does it call the adapter of the conversation's model, with the
    system prompt version that the conversation recorded. It masks model
@@ -19,7 +22,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlalchemy import select
+from sqlalchemy import CursorResult, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.chat.rotation import assign_model
@@ -57,6 +60,16 @@ CUT_OFF_MESSAGE = "The answer stopped before it was complete."
 # stop_reason values that the chat service sets itself.
 STOP_ERROR = "error"
 STOP_INTERRUPTED = "interrupted"
+
+# How long a conversation waits for an answer at most. stream_answer ends the
+# wait when the answer is stored, fails or is stopped. This limit ends a wait
+# that nothing ended, for example after the server stopped in the middle of an
+# answer. It is longer than the time limit of one provider request.
+ANSWER_WAIT = timedelta(minutes=5)
+
+
+class AnswerPendingError(Exception):
+    """The answer to an earlier message of this conversation is still being written."""
 
 
 class NoSystemPromptError(Exception):
@@ -136,14 +149,58 @@ def _title_from(text: str) -> str:
     return f"{flat[:DEFAULT_TITLE_LENGTH].rsplit(' ', 1)[0]}..."
 
 
+def _start_answer_wait(db: Session, conversation_id: int) -> bool:
+    """Mark the conversation as waiting for an answer. False when it already waits.
+
+    This is one UPDATE with the condition in it, so of two requests that arrive
+    together only one gets the wait.
+    """
+    now = utcnow()
+    result = db.execute(
+        update(Conversation)
+        .where(
+            Conversation.id == conversation_id,
+            or_(
+                Conversation.answer_started_at.is_(None),
+                Conversation.answer_started_at < now - ANSWER_WAIT,
+            ),
+        )
+        .values(answer_started_at=now)
+        .execution_options(synchronize_session=False)
+    )
+    assert isinstance(result, CursorResult)
+    return result.rowcount == 1
+
+
+def _end_answer_wait(session_factory: sessionmaker[Session], conversation_id: int) -> None:
+    """The conversation takes the next message again. Safe to call twice."""
+    try:
+        with session_factory() as db:
+            db.execute(
+                update(Conversation)
+                .where(Conversation.id == conversation_id)
+                .values(answer_started_at=None)
+            )
+            db.commit()
+    except Exception:
+        # The wait then ends by its time limit (ANSWER_WAIT).
+        logger.exception("chat: could not end the wait of conversation %s", conversation_id)
+
+
 def accept_message(
     db: Session, conversation: Conversation, text: str, rules: RedFlagRules
 ) -> AcceptedMessage:
     """Store the user turn and run the red-flag check on it.
 
     This runs before the model call and commits, so the turn and its hits are
-    kept whatever happens to the call.
+    kept whatever happens to the call. It raises AnswerPendingError, and stores
+    nothing, while the answer to an earlier message is still being written.
+    The caller passes the result to stream_answer, which ends the wait.
     """
+    if not _start_answer_wait(db, conversation.id):
+        raise AnswerPendingError
+    # Another request may have added turns since this one read the conversation.
+    db.expire(conversation, ["turns"])
     turn = Turn(index=len(conversation.turns), role=TurnRole.USER, text=text.strip())
     conversation.turns.append(turn)
     db.flush()
@@ -183,6 +240,9 @@ def _store_answer(
     latency_ms: int,
     stop_reason: str | None,
 ) -> Turn:
+    # The conversation was read when the answer started. Read its turns again,
+    # so that the index is free even if the wait had run out and a message came in.
+    db.expire(conversation, ["turns"])
     turn = Turn(
         index=len(conversation.turns),
         role=TurnRole.ASSISTANT,
@@ -196,6 +256,8 @@ def _store_answer(
     )
     conversation.turns.append(turn)
     conversation.last_activity_at = utcnow()
+    # The wait ends in the same commit that stores the answer.
+    conversation.answer_started_at = None
     db.commit()
     db.refresh(turn)
     return turn
@@ -213,78 +275,87 @@ async def stream_answer(
     deltas, then done (and error when the call failed). The emergency guidance
     therefore reaches the tester before any text from the model, and it is sent
     even when the model call fails.
+
+    accept_message marked the conversation as waiting for this answer. The wait
+    ends when this generator ends, whichever way it ends.
     """
-    yield ChatEventUserTurn(turn=accepted.user_turn)
-    if accepted.guidance:
-        yield ChatEventRedFlag(items=accepted.guidance)
+    try:
+        yield ChatEventUserTurn(turn=accepted.user_turn)
+        if accepted.guidance:
+            yield ChatEventRedFlag(items=accepted.guidance)
 
-    with session_factory() as db:
-        conversation = db.get(Conversation, accepted.conversation_id)
-        if conversation is None or conversation.assigned_model is None:
-            logger.error("chat: conversation %s has no model", accepted.conversation_id)
-            yield ChatEventError(message=FAILURE_MESSAGE)
-            return
-        prompt = conversation.system_prompt or active_system_prompt(db)
-        config = conversation.assigned_model
-        request = ChatRequest(
-            model_name=config.model_name,
-            system=prompt.text,
-            messages=build_history(conversation),
-            params=dict(config.params or {}),
-        )
-
-        masker = StreamMasker()
-        parts: list[str] = []
-        finished: Finished | None = None
-        failed = False
-        stored = False
-        started = time.monotonic()
-
-        def elapsed_ms() -> int:
-            return int((time.monotonic() - started) * 1000)
-
-        try:
-            try:
-                adapter = providers.adapter_for(config)
-                async for event in adapter.stream(request):
-                    if isinstance(event, TextDelta):
-                        parts.append(event.text)
-                        visible = masker.feed(event.text)
-                        if visible:
-                            yield ChatEventDelta(text=visible)
-                    else:
-                        finished = event
-            except ProviderError as error:
-                # The message may name the provider. It goes to the server log only.
-                logger.warning("chat: model call failed for config %s: %s", config.id, error)
-                failed = True
-            except Exception:
-                # An unexpected error in an adapter must not reach the tester either.
-                logger.exception("chat: unexpected error for config %s", config.id)
-                failed = True
-
-            if failed and not parts:
+        with session_factory() as db:
+            conversation = db.get(Conversation, accepted.conversation_id)
+            if conversation is None or conversation.assigned_model is None:
+                logger.error("chat: conversation %s has no model", accepted.conversation_id)
                 yield ChatEventError(message=FAILURE_MESSAGE)
                 return
-            tail = masker.finish()
-            if tail:
-                yield ChatEventDelta(text=tail)
-            turn = _store_answer(
-                db,
-                conversation,
-                "".join(parts),
-                finished,
-                elapsed_ms(),
-                STOP_ERROR if failed else (finished.stop_reason if finished else None),
+            prompt = conversation.system_prompt or active_system_prompt(db)
+            config = conversation.assigned_model
+            request = ChatRequest(
+                model_name=config.model_name,
+                system=prompt.text,
+                messages=build_history(conversation),
+                params=dict(config.params or {}),
             )
-            stored = True
-            yield ChatEventDone(turn=turn_public(turn, rules))
-            if failed:
-                yield ChatEventError(message=CUT_OFF_MESSAGE)
-        finally:
-            # The tester closed the page while the answer was arriving. Keep what
-            # the model had written, so that the record matches what was shown.
-            if not stored and parts and not failed:
-                _store_answer(
-                    db, conversation, "".join(parts), finished, elapsed_ms(), STOP_INTERRUPTED
+
+            masker = StreamMasker()
+            parts: list[str] = []
+            finished: Finished | None = None
+            failed = False
+            stored = False
+            started = time.monotonic()
+
+            def elapsed_ms() -> int:
+                return int((time.monotonic() - started) * 1000)
+
+            try:
+                try:
+                    adapter = providers.adapter_for(config)
+                    async for event in adapter.stream(request):
+                        if isinstance(event, TextDelta):
+                            parts.append(event.text)
+                            visible = masker.feed(event.text)
+                            if visible:
+                                yield ChatEventDelta(text=visible)
+                        else:
+                            finished = event
+                except ProviderError as error:
+                    # The message may name the provider. It goes to the server log only.
+                    logger.warning("chat: model call failed for config %s: %s", config.id, error)
+                    failed = True
+                except Exception:
+                    # An unexpected error in an adapter must not reach the tester either.
+                    logger.exception("chat: unexpected error for config %s", config.id)
+                    failed = True
+
+                if failed and not parts:
+                    yield ChatEventError(message=FAILURE_MESSAGE)
+                    return
+                tail = masker.finish()
+                if tail:
+                    yield ChatEventDelta(text=tail)
+                turn = _store_answer(
+                    db,
+                    conversation,
+                    "".join(parts),
+                    finished,
+                    elapsed_ms(),
+                    STOP_ERROR if failed else (finished.stop_reason if finished else None),
                 )
+                stored = True
+                yield ChatEventDone(turn=turn_public(turn, rules))
+                if failed:
+                    yield ChatEventError(message=CUT_OFF_MESSAGE)
+            finally:
+                # The tester closed the page while the answer was arriving. Keep what
+                # the model had written, so that the record matches what was shown.
+                if not stored and parts and not failed:
+                    _store_answer(
+                        db, conversation, "".join(parts), finished, elapsed_ms(), STOP_INTERRUPTED
+                    )
+    finally:
+        # Every way out of this generator ends the wait: the stored answer, a
+        # failed call, and a tester who stops the answer or closes the page.
+        # The block above has stored a stopped answer by this point.
+        _end_answer_wait(session_factory, accepted.conversation_id)
