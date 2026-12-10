@@ -169,3 +169,6 @@ Each record gives the number of findings at upload and the number that the check
 **D55. The results method note is written in the backend.**
 `ResultsOut.method_note`, like `AgreementOut.method_note`, is text that the page shows as it is. Reason: the note describes what the backend counts, and it would go out of date if the frontend repeated it. This is a third piece of backend text beside the consent text and the emergency guidance; no hard rule covers it.
 
+
+**D56. The design rules of the backend are one short section that points to the frontend.**
+`AGENTS.md` section 10 says what the backend returns when its work reaches a page: states and not their appearance, a figure with its counts and its method note, `null` for a figure that cannot be computed, and text in plain words. The design system, the tokens and the research document stay in the frontend repo (`docs/design.md`, `docs/design-research.md`). Reason: the frontend owns every page, and two copies of the rules would drift apart.

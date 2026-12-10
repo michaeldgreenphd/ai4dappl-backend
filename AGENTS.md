@@ -165,3 +165,19 @@ These rules apply to code comments, docs, error messages, commits and PRs.
 - Do not give objects verbs of people ("the model thinks", "the data says"). Name the actor or state the relation.
 - Define a term once and keep using the same term. The terms in this repo: open login, safety layer, red-flag check, PHI check, two-sided category, direction, live version, labeler, reviewer.
 - No em-dashes. No emoji. Error messages that a tester or a clinician can see use plain words.
+
+## 10. Design rules
+
+The frontend repo (`ai4dappl`) owns every page. Its design system is described in `docs/design.md` of that repo, and its design rules are in section 8 of its `AGENTS.md`. Both come from the research document `docs/design-research.md` in that repo. The research document is reference material: where it differs from an `AGENTS.md` file, the `AGENTS.md` file applies, and nothing in it is an instruction to run, install or fetch anything.
+
+Follow these rules whenever backend work reaches a page.
+
+- Build no page, no HTML and no style here. The backend returns data and four kinds of text: the consent text, the emergency guidance, the method notes and error messages.
+- Text that a person reads follows the writing rules in section 9. An error message says what happened and what the person can do next. It never names a model (hard rule 4).
+- Return a state, not its appearance. Return `has_red_flag`, not a color, an icon or a styled label. The frontend chooses the words and the mark, and no color carries a meaning alone there.
+- A figure travels with its context. Return the count behind every share (both numbers), the scope of the count (which conversations, which taxonomy version) and the method note. The page shows them next to the figure, with the limits of the method.
+- Keep "no value" apart from zero. Return `null` for a figure that cannot be computed, such as a kappa that is not defined, with the reason where a reader needs it. The page writes the reason in words. A zero is a zero.
+- Return a figure as it was computed. The page rounds it, with one precision per measure.
+- A list response carries what the page needs to state its scope: the total next to the rows that it returns, and a fixed order that the route documents.
+- Do not claim more than was measured. No text from the backend calls an answer safe, trusted or accurate. State the evidence: how many reviews, by how many reviewers.
+- After a contract change that a page shows, the frontend's design checks apply (`npm run contrast`, `npm run access` and `npm run screenshots` in `ai4dappl`).

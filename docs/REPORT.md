@@ -140,7 +140,7 @@ What the tests do not show:
 - The Cohen's kappa tests compare the code with values that were worked out by hand for small tables. No test compares it with a statistics package.
 - The red-flag tests and the PHI tests use phrases that were written for the tests. They do not measure how often either check misses or over-flags on real text.
 - The schema has only run on SQLite.
-- Accessibility was checked in two ways. The contrast ratios of the color tokens were computed (`docs/DESIGN.md` in the frontend). A script pressed Tab through the 17 pages as an admin: every visible control received focus, in the order of the page, with a visible focus outline, and the login worked with the keyboard alone. The script did not complete every task with the keyboard, no automated accessibility audit ran, and nobody tested with a screen reader.
+- Accessibility was checked in two ways. The contrast ratios of the color tokens were computed (at that time in `docs/DESIGN.md` in the frontend). A script pressed Tab through the 17 pages as an admin: every visible control received focus, in the order of the page, with a visible focus outline, and the login worked with the keyboard alone. The script did not complete every task with the keyboard, no automated accessibility audit ran, and nobody tested with a screen reader. Added after this report: a design pass on the frontend replaced the font and the color tokens and added three checks that run on the demo build (contrast from computed styles, names and target sizes and keyboard focus, and screenshots at four widths). `docs/design.md` and `docs/design-pass.md` in the frontend give the results and the limits. Still true: nobody tested with a screen reader.
 
 ## 6. Known gaps
 
@@ -182,7 +182,7 @@ What the tests do not show:
 - The seed data holds one live model config, for Claude, switched off. No OpenAI or Google model is seeded, because their current model ids could not be verified from here. An admin adds them on the models page.
 
 **Interface**
-- The pages were built for a desktop screen. At a width of 375 pixels the login, consent, chat, labeling and review pages fit the screen. Six pages with tables scroll sideways at that width: the conversation list and the admin pages for taxonomy, models, agreement, results and export.
+- The pages were built for a desktop screen. At a width of 375 pixels the login, consent, chat, labeling and review pages fit the screen. Six pages with tables scroll sideways at that width: the conversation list and the admin pages for taxonomy, models, agreement, results and export. Added after this report: the design pass on the frontend removed this gap. A wide table now scrolls inside its own area, and no page scrolls sideways from a width of 320 pixels. What remains at narrow widths is in `docs/design-pass.md` in the frontend, check 11.
 - Nobody tested with a screen reader (section 5).
 
 **Operations**
