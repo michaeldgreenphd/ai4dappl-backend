@@ -181,6 +181,10 @@ What the tests do not show:
 **Providers**
 - The seed data holds one live model config, for Claude, switched off. No OpenAI or Google model is seeded, because their current model ids could not be verified from here. An admin adds them on the models page.
 
+**Interface**
+- The pages were built for a desktop screen. At a width of 375 pixels the login, consent, chat, labeling and review pages fit the screen. Six pages with tables scroll sideways at that width: the conversation list and the admin pages for taxonomy, models, agreement, results and export.
+- Nobody tested with a screen reader (section 5).
+
 **Operations**
 - The schema uses only column types that Postgres also supports. It has not been run on Postgres, and the Postgres driver is not a dependency yet.
 - The end-to-end test is not in CI. Against a backend that a developer started, each run adds one conversation to the development database.
