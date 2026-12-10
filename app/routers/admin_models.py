@@ -4,7 +4,7 @@ These routes return model identity. They sit under /admin and need the admin
 role.
 """
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from sqlalchemy import func, select
@@ -81,6 +81,40 @@ def _check_usable_if_active(config: ModelConfig, providers: ProviderRegistry) ->
         )
 
 
+# The settings that decide which model answers and how it is called.
+CALL_SETTINGS = ("model_name", "base_url", "params")
+
+
+def _check_call_settings_fixed(db: Session, config: ModelConfig, changes: dict[str, Any]) -> None:
+    """Refuse a change to the call settings of a model that conversations use.
+
+    A conversation keeps its model config for every later message, and an
+    export reads the model name from the config. A change here would let a
+    conversation continue with another model, and would attribute answers that
+    were already stored to that other model.
+    """
+    changed = [
+        key
+        for key in CALL_SETTINGS
+        if key in changes
+        # The route ignores a null, except for the address, where it means "none".
+        and not (changes[key] is None and key != "base_url")
+        and (changes[key] or None) != (getattr(config, key) or None)
+    ]
+    if not changed:
+        return
+    count = db.scalar(
+        select(func.count(Conversation.id)).where(Conversation.model_config_id == config.id)
+    )
+    if count:
+        conversations = "1 conversation uses" if count == 1 else f"{count:,} conversations use"
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"{conversations} this model, so its model name, its address and its settings "
+            "cannot change. Switch this model off and add a new model with the new values.",
+        )
+
+
 def _check_label_free(db: Session, label: str, own_id: int | None) -> None:
     other = db.scalar(select(ModelConfig).where(ModelConfig.label == label))
     if other is not None and other.id != own_id:
@@ -126,6 +160,7 @@ def change_model(
     changes = body.model_dump(exclude_unset=True)
     if "label" in changes:
         _check_label_free(db, changes["label"], config.id)
+    _check_call_settings_fixed(db, config, changes)
     for key, value in changes.items():
         if value is None and key not in ("base_url", "api_key_env"):
             continue

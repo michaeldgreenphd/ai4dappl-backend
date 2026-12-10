@@ -132,6 +132,58 @@ def test_conversation_counts_per_model(seeded: FastAPI, admin: TestClient) -> No
     assert sum(model["conversation_count"] for model in by_label(admin).values()) == 5
 
 
+def test_a_model_that_conversations_use_keeps_its_call_settings(
+    seeded: FastAPI, admin: TestClient
+) -> None:
+    tester = login(seeded, "tester-fixed", "tester")
+    give_consent(tester)
+    start_chat(tester)
+    used = next(model for model in by_label(admin).values() if model["conversation_count"] == 1)
+    url = f"{API}/admin/models/{used['id']}"
+    # The other mock model: a name that this provider accepts.
+    other_name = "brief" if used["model_name"] == "careful" else "careful"
+
+    for change in (
+        {"model_name": other_name},
+        {"params": {"max_output_tokens": 5}},
+        {"base_url": "http://localhost:1/v1"},
+    ):
+        response = admin.patch(url, json=change)
+        assert response.status_code == 409, change
+        assert "add a new model" in response.json()["detail"]
+    after = by_label(admin)[used["label"]]
+    assert (after["model_name"], after["params"], after["base_url"]) == (
+        used["model_name"],
+        used["params"],
+        used["base_url"],
+    )
+
+    # The label, the weight and the switch can still change. A request that
+    # repeats the stored call settings changes nothing and is accepted.
+    same = {
+        "label": "Renamed",
+        "weight": 2,
+        "model_name": used["model_name"],
+        "params": used["params"],
+    }
+    response = admin.patch(url, json=same)
+    assert response.status_code == 200, response.text
+    assert response.json()["label"] == "Renamed"
+    assert admin.patch(url, json={"is_active": False}).status_code == 200
+
+    # A model that no conversation uses can still be corrected.
+    unused = next(
+        model
+        for model in by_label(admin).values()
+        if model["conversation_count"] == 0 and not model["is_active"]
+    )
+    corrected = admin.patch(
+        f"{API}/admin/models/{unused['id']}", json={"model_name": "corrected-name"}
+    )
+    assert corrected.status_code == 200, corrected.text
+    assert corrected.json()["model_name"] == "corrected-name"
+
+
 def test_system_prompt_versions(admin: TestClient) -> None:
     listed = admin.get(f"{API}/admin/system-prompts").json()
     assert [(row["version"], row["is_active"]) for row in listed] == [(1, True)]

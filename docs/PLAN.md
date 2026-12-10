@@ -15,7 +15,7 @@ Every table has an integer primary key and a `created_at` timestamp in UTC. Choi
 | `ModelConfig` | label, provider, model_name, base_url, api_key_env, params, is_active, weight | `api_key_env` is the name of an environment variable, never a key. |
 | `SystemPrompt` | version, text, is_active | The shared system prompt. Versions are never edited. |
 | `Consent` | user, version, basis, allow_research_use, allow_training_use | Basis: `tester_consent`, `uploader_attestation` or `synthetic_seed`. |
-| `Conversation` | public_id, source (`uploaded`, `live_chat`), title, created_by, model_config, source_model_label, system_prompt, consent, phi_status, phi_findings_count, status, is_seed | `model_config` is the model that rotation assigned. `source_model_label` is what the uploader reported. |
+| `Conversation` | public_id, source (`uploaded`, `live_chat`), title, created_by, model_config, source_model_label, system_prompt, consent, phi_status, phi_findings_count, status, is_seed, answer_started_at | `model_config` is the model that rotation assigned. `source_model_label` is what the uploader reported. `answer_started_at` is set while the answer to the latest message of a live chat is being written. |
 | `Turn` | conversation, index, role, text, model_config, served_model, latency_ms, input_tokens, output_tokens, stop_reason | Model fields, latency and token counts are visible to admins only. |
 | `RedFlagHit` | conversation, turn, rule_id, rules_version, matched_text | One row per rule that matched a user message. |
 | `RotationAssignment` | conversation, model_config, candidates | One row per draw: the model that was drawn and the candidates with their weights. |

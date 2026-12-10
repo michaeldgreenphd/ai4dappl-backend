@@ -240,6 +240,60 @@ def test_a_version_exports_as_a_valid_seed_file(clinician: TestClient, admin: Te
     assert admin.get(f"{API}/admin/taxonomy/versions/9.9/yaml").status_code == 404
 
 
+def test_a_proposal_without_good_practice_or_an_example_needs_them_at_acceptance(
+    clinician: TestClient, admin: TestClient
+) -> None:
+    proposal = propose(clinician, good_practice="", example="  ")
+    refused = admin.post(f"{API}/admin/proposals/{proposal['id']}/accept", json={})
+    assert refused.status_code == 409, refused.text
+    detail = refused.json()["detail"]
+    assert "good practice" in detail
+    assert "example" in detail
+    # Nothing changed: the proposal is still pending and no draft was started.
+    queue = admin.get(f"{API}/admin/proposals", params={"status_filter": "pending"}).json()
+    assert [item["id"] for item in queue] == [proposal["id"]]
+    assert admin.get(f"{API}/admin/taxonomy").json()["draft"] is None
+
+    accepted = admin.post(
+        f"{API}/admin/proposals/{proposal['id']}/accept",
+        json={
+            "good_practice": "A clinician checks that a recommendation is current.",
+            "example": "A synthetic answer recommends a drug that was withdrawn from the market.",
+        },
+    )
+    assert accepted.status_code == 200, accepted.text
+    assert admin.post(f"{API}/admin/taxonomy/draft/publish").status_code == 200
+    # The seed file of the new version loads.
+    body = admin.get(f"{API}/admin/taxonomy/versions/0.2/yaml").json()
+    spec = parse_taxonomy_text(body["yaml"])
+    a12 = next(category for category in spec.categories() if category.code == "A12")
+    assert a12.good_practice == "A clinician checks that a recommendation is current."
+    assert a12.example.startswith("A synthetic answer")
+
+
+def test_a_draft_whose_seed_file_would_not_load_is_not_published(
+    clinician: TestClient, admin: TestClient, db: Session
+) -> None:
+    proposal = propose(clinician)
+    admin.post(f"{API}/admin/proposals/{proposal['id']}/accept", json={})
+    # A draft that was made before the rule at acceptance can hold a category
+    # without an example.
+    draft = db.scalar(select(TaxonomyVersion).where(TaxonomyVersion.version == "0.2"))
+    assert draft is not None
+    category = next(item for item in draft.categories if item.code == "A12")
+    category.example = ""
+    db.commit()
+
+    refused = admin.post(f"{API}/admin/taxonomy/draft/publish")
+    assert refused.status_code == 409, refused.text
+    detail = refused.json()["detail"]
+    assert "A12" in detail
+    assert "example" in detail
+    versions = admin.get(f"{API}/admin/taxonomy").json()
+    assert versions["live"]["version"] == "0.1"
+    assert versions["draft"]["version"] == "0.2"
+
+
 def test_only_admins_manage_the_taxonomy(clinician: TestClient, tester: TestClient) -> None:
     for client in (clinician, tester):
         assert client.get(f"{API}/admin/taxonomy").status_code == 403

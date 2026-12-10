@@ -21,7 +21,12 @@ from app.models import (
     TaxonomyVersion,
     User,
 )
-from app.taxonomy.loader import get_live_version, next_version
+from app.taxonomy.loader import (
+    TaxonomyError,
+    get_live_version,
+    next_version,
+    parse_taxonomy_text,
+)
 
 # Severity wording for a category that comes from a proposal. The admin can
 # replace it by editing the YAML of the draft before the next version.
@@ -34,6 +39,17 @@ DEFAULT_SEVERITY_SCALE = {
 
 class TaxonomyChangeError(ValueError):
     """The change cannot be made. The message is safe to show to an admin."""
+
+
+def _missing_texts(good_practice: str, example: str) -> list[str]:
+    """The texts that a category lacks and that a seed file requires
+    (CategorySpec in loader.py), in words for a message."""
+    missing = []
+    if not good_practice.strip():
+        missing.append("description of good practice")
+    if not example.strip():
+        missing.append("example")
+    return missing
 
 
 def get_draft(db: Session) -> TaxonomyVersion | None:
@@ -110,6 +126,19 @@ def accept_proposal(
     """Add the proposed category to the draft version. The live version does not change."""
     if proposal.status != ProposalStatus.PENDING:
         raise TaxonomyChangeError(f"This proposal was already {proposal.status}.")
+    final_good_practice = (
+        good_practice if good_practice is not None else proposal.good_practice
+    ).strip()
+    final_example = (example if example is not None else proposal.example).strip()
+    # A proposal may leave these two texts out. A category may not: the seed
+    # file of its version would not load.
+    missing = _missing_texts(final_good_practice, final_example)
+    if missing:
+        raise TaxonomyChangeError(
+            f"This proposal has no {' and no '.join(missing)}. A category needs both texts. "
+            "Add the missing text when you accept the proposal, or reject it with a note "
+            "that asks the proposer for it."
+        )
     draft = get_or_create_draft(db)
     layer = next((item for item in draft.layers if item.code == proposal.layer_code), None)
     if layer is None:
@@ -127,10 +156,8 @@ def accept_proposal(
         code=code,
         name=final_name,
         definition=(definition or proposal.definition).strip(),
-        good_practice=(
-            good_practice if good_practice is not None else proposal.good_practice
-        ).strip(),
-        example=(example if example is not None else proposal.example).strip(),
+        good_practice=final_good_practice,
+        example=final_example,
         boundaries="",
         severity_scale=dict(DEFAULT_SEVERITY_SCALE),
         has_direction=proposal.has_direction,
@@ -159,12 +186,39 @@ def reject_proposal(db: Session, proposal: CategoryProposal, admin: User, note: 
     db.flush()
 
 
+def _check_seed_file_loads(draft: TaxonomyVersion) -> None:
+    """Stop when the seed file of this draft would not load.
+
+    A published version is committed as taxonomy/v<version>.yaml, and the next
+    seed run loads that file. The check at acceptance covers new categories.
+    This check also covers a draft that was made before that rule existed.
+    """
+    incomplete = [
+        f"{category.code} has no {' and no '.join(missing)}"
+        for category in draft.categories
+        if (missing := _missing_texts(category.good_practice, category.example))
+    ]
+    repair = "Discard the draft and accept its proposals again with the missing text."
+    if incomplete:
+        raise TaxonomyChangeError(
+            f"The draft cannot be published: {'; '.join(incomplete)}. {repair}"
+        )
+    try:
+        parse_taxonomy_text(version_to_yaml(draft), source=f"version {draft.version}")
+    except TaxonomyError as error:
+        raise TaxonomyChangeError(
+            "The draft cannot be published, because its seed file would not load "
+            f"({error}). Discard the draft and accept its proposals again."
+        ) from None
+
+
 def publish_draft(db: Session) -> TaxonomyVersion:
     """Make the draft the live version. The old live version is archived, and
     labels that used it keep pointing to it."""
     draft = get_draft(db)
     if draft is None:
         raise TaxonomyChangeError("There is no draft version to publish.")
+    _check_seed_file_loads(draft)
     live = get_live_version(db)
     if live is not None:
         live.status = TaxonomyStatus.ARCHIVED

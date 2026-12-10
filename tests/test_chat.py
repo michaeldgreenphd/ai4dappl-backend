@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.chat.service import accept_message, stream_answer
+from app.chat.service import ANSWER_WAIT, accept_message, stream_answer
 from app.config import Settings
 from app.db import utcnow
 from app.models import Conversation, RedFlagHit, SystemPrompt, Turn
@@ -409,6 +409,108 @@ async def test_an_answer_is_kept_when_the_tester_leaves_midway(
     assert [turn.role for turn in stored] == ["user", "assistant"]
     assert stored[1].stop_reason == "interrupted"
     assert stored[1].text.startswith("Rest the knee.")
+
+
+async def test_a_second_message_waits_for_the_answer(
+    seeded: FastAPI, settings: Settings, chatter: TestClient
+) -> None:
+    conversation_id = start_chat(chatter)
+    url = f"{API}/chat/conversations/{conversation_id}/messages"
+    rules = load_rules(settings.safety_dir)
+    adapter = use_adapter(
+        seeded,
+        settings,
+        ScriptedAdapter([TextDelta("Rest the knee. Then see a clinician."), Finished()]),
+    )
+    with seeded.state.session_factory() as db:
+        conversation = db.get(Conversation, conversation_id)
+        assert conversation is not None
+        accepted = accept_message(db, conversation, "My knee hurts.", rules)
+
+    kinds = []
+    refusals = []
+    async for event in stream_answer(
+        seeded.state.session_factory, seeded.state.providers, rules, accepted
+    ):
+        kinds.append(event.type)
+        if event.type == "delta":
+            # The answer is out and not stored yet. A second message arrives,
+            # for example from another tab.
+            second = chatter.post(url, json={"text": "And my ankle."})
+            refusals.append((second.status_code, second.json()["detail"]))
+
+    assert refusals == [(429, "Wait for the answer before you send another message.")]
+    # The first answer arrived in full and was stored after its own message.
+    assert kinds == ["user_turn", "delta", "done"]
+    stored = turns(seeded, conversation_id)
+    assert [(turn.index, turn.role) for turn in stored] == [(0, "user"), (1, "assistant")]
+    assert stored[1].text == "Rest the knee. Then see a clinician."
+    assert len(adapter.requests) == 1
+
+    # The refused message was not stored. Once the answer is stored, it is accepted.
+    events = send(chatter, conversation_id, "And my ankle.")
+    assert events[-1]["type"] == "done"
+    assert [turn.role for turn in turns(seeded, conversation_id)] == [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+    ]
+
+
+@pytest.mark.parametrize("events_before_leaving", [1, 2])
+async def test_the_wait_ends_when_the_tester_leaves(
+    seeded: FastAPI, settings: Settings, chatter: TestClient, events_before_leaving: int
+) -> None:
+    """The tester leaves after the stored message came back (1 event) or after
+    the first piece of the answer (2 events). The next message is accepted."""
+    conversation_id = start_chat(chatter)
+    rules = load_rules(settings.safety_dir)
+    use_adapter(
+        seeded,
+        settings,
+        ScriptedAdapter([TextDelta("Rest the knee. "), TextDelta("Then rest."), Finished()]),
+    )
+    with seeded.state.session_factory() as db:
+        conversation = db.get(Conversation, conversation_id)
+        assert conversation is not None
+        accepted = accept_message(db, conversation, "My knee hurts.", rules)
+
+    stream = stream_answer(seeded.state.session_factory, seeded.state.providers, rules, accepted)
+    seen = 0
+    async for _event in stream:
+        seen += 1
+        if seen == events_before_leaving:
+            break
+    await stream.aclose()  # type: ignore[attr-defined]
+
+    events = send(chatter, conversation_id, "And my ankle.")
+    assert events[-1]["type"] == "done"
+
+
+def test_a_wait_that_nothing_ended_runs_out(
+    seeded: FastAPI, settings: Settings, chatter: TestClient
+) -> None:
+    conversation_id = start_chat(chatter)
+    url = f"{API}/chat/conversations/{conversation_id}/messages"
+    # The message is accepted, and the server stops before the answer starts.
+    with seeded.state.session_factory() as db:
+        conversation = db.get(Conversation, conversation_id)
+        assert conversation is not None
+        accept_message(db, conversation, "My knee hurts.", load_rules(settings.safety_dir))
+
+    assert chatter.post(url, json={"text": "Are you there?"}).status_code == 429
+    assert len(turns(seeded, conversation_id)) == 1
+
+    with seeded.state.session_factory() as db:
+        conversation = db.get(Conversation, conversation_id)
+        assert conversation is not None
+        assert conversation.answer_started_at is not None
+        conversation.answer_started_at = utcnow() - ANSWER_WAIT - timedelta(seconds=1)
+        db.commit()
+
+    events = send(chatter, conversation_id, "Are you there?")
+    assert events[-1]["type"] == "done"
 
 
 def test_only_the_chat_service_calls_an_adapter() -> None:

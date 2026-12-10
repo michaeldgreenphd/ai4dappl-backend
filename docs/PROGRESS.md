@@ -32,6 +32,7 @@
 - Consent routes. The chat routes refuse a user without consent for the current consent version (403).
 - The answer as a server-sent event stream. Partial, empty and failed answers are stored with a stop reason.
 - Admin routes for models, system prompt versions and recent red-flag hits.
+- One message at a time per conversation: a second message gets 429 while an answer is being written (D59).
 
 ### M4. Clinician review and agreement
 - The review queue: uploaded conversations and ended live chats in one list, without the model and without the source. Conversations with a red-flag hit come first.
@@ -53,9 +54,15 @@
 
 ## Tested
 
-334 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; the five provider adapters with stand-in clients; rotation weights and the rotation log; consent enforced on every chat route; the chat stream, its order and its stored turns; the red-flag check for every rule, with one recorded false positive and one recorded false negative; the review queue, its order and its limits; review validation and the limit of two reviews; percent agreement and Cohen's kappa against values worked out by hand, with and without weights, and the cases where kappa is not defined; results counts by layer, category, direction and model, and the red-flag hit rate; consent filtering on export, including withdrawal, a later permission and a download after a withdrawal; the content of an export record and the absence of usernames; the token route with no token, a wrong token and the right token; `docs/EXPORT_FORMAT.md` names every field of a record; model identity absent from the contract, from labeling, review and chat responses; admin model, system prompt and red-flag routes; the repo scan; migrations match the models; `openapi.json` matches the app.
+341 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing, an acceptance without the two required texts and a draft whose seed file would not load; the five provider adapters with stand-in clients; rotation weights and the rotation log; consent enforced on every chat route; the chat stream, its order and its stored turns; one message at a time per conversation, and the end of the wait after an answer, a failure, a stop and a time limit; the red-flag check for every rule, with one recorded false positive and one recorded false negative; the review queue, its order and its limits; review validation and the limit of two reviews; percent agreement and Cohen's kappa against values worked out by hand, with and without weights, and the cases where kappa is not defined; results counts by layer, category, direction and model, and the red-flag hit rate; consent filtering on export, including withdrawal, a later permission and a download after a withdrawal; the content of an export record and the absence of usernames; the token route with no token, a wrong token and the right token; `docs/EXPORT_FORMAT.md` names every field of a record; model identity absent from the contract, from labeling, review and chat responses; admin model, system prompt and red-flag routes, and the fixed call settings of a model that conversations use; the repo scan; migrations match the models; `openapi.json` matches the app.
 
 No live model call was made. No API key was available, so the Anthropic, OpenAI, Google and OpenAI-compatible adapters ran only against stand-in clients (decision D41).
+
+### Fixes after the review of the pull request
+An automated review of the pull request reported three defects. Each was reproduced in a test before the fix.
+- An accepted proposal without a description of good practice or an example gave a version whose seed file did not load. The acceptance and the publishing now refuse it (D57).
+- An admin could change the model name, the address or the settings of a model config that conversations use. The route now refuses that (D58).
+- A second message was accepted while an answer was arriving, and the first answer was then lost. A conversation now takes one message at a time (D59, migration `0003`).
 
 ## Left
 
