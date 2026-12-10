@@ -26,7 +26,7 @@
 
 ## Tested
 
-171 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; model identity absent from the contract and from labeling responses; the repo scan; migrations match the models; `openapi.json` matches the app.
+174 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; model identity absent from the contract and from labeling responses; the repo scan; migrations match the models; `openapi.json` matches the app.
 
 ## Left
 

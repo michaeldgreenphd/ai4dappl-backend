@@ -81,7 +81,8 @@ def save(
     if count and body.phi_resolution not in CONFIRMING_RESOLUTIONS:
         blocked = UploadBlocked(
             message=(
-                f"The PHI check found {count} possible identifier(s). Redact them, or confirm "
+                f"The PHI check found {count} possible "
+                f"{'identifier' if count == 1 else 'identifiers'}. Redact the text, or confirm "
                 "that the text is synthetic or de-identified, and save again."
             ),
             findings_count=count,

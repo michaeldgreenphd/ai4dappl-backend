@@ -87,3 +87,6 @@ The first acceptance copies the live version into a draft with the next version 
 
 **D28. The overview does not count seed conversations as uploads without labels.**
 Reason: the seed set has a control conversation with no labels on purpose, which would otherwise stay on the list of things that need attention.
+
+**D29. A phone number without an area code is a PHI finding only next to a cue.**
+The PHI check flags a seven-digit number such as 555-0142 when a cue precedes it ("reach me at", "my number is", "cell"). Reason: a browser check of the upload page showed that the check missed such a number. Seven digits with a hyphen and no cue also match a dose range ("500-1000 mg"), which is common in health text, so the cue is required. Limit: a seven-digit number with no cue is still missed.

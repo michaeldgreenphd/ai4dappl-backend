@@ -33,6 +33,8 @@ def kinds(text: str, **kwargs: object) -> list[tuple[str, str]]:
         ("my cell is 415-555-0199", ("phone", "415-555-0199")),
         ("text +1 415.555.0102 after five", ("phone", "+1 415.555.0102")),
         ("phone 4155550142", ("phone", "4155550142")),
+        ("You can reach me at 555-0142 after work.", ("phone", "555-0142")),
+        ("My number is 555 0177.", ("phone", "555 0177")),
         ("Write to pat.lee@example.com please.", ("email", "pat.lee@example.com")),
         ("I live at 42 Maple Street, Apt 3B.", ("address", "42 Maple Street, Apt 3B")),
         ("The clinic is at 1200 N. Harbor Blvd.", ("address", "1200 N. Harbor Blvd.")),
@@ -59,6 +61,7 @@ def test_each_kind_is_found(text: str, expected: tuple[str, str]) -> None:
         "Is it safe to take ibuprofen with lisinopril? The doctor said yes.",
         "If this is an emergency, call 911 or 988.",
         "My temperature was 101.5 and my pulse was 110.",
+        "The label says to take 500-1000 mg, and my doctor said to call if it gets worse.",
     ],
 )
 def test_ordinary_health_text_has_no_findings(text: str) -> None:

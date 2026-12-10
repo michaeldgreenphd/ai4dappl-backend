@@ -141,6 +141,18 @@ _PATTERNS: list[tuple[str, re.Pattern[str], int]] = [
         1,
     ),
     (
+        # A local number without an area code, such as 555-0142. Seven digits
+        # alone also match a dose range ("500-1000 mg"), so a cue is needed.
+        "phone",
+        re.compile(
+            r"(?i)\b(?:phone|cell|mobile|tel|telephone|fax|my number|"
+            r"(?:call|text|reach|contact|phone|ring)\s+(?:me|us|him|her|them)(?:\s+back)?"
+            r"(?:\s+(?:at|on))?)"
+            r"\s*(?:number|no\.?|#)?\s*(?:is|:)?\s*(\d{3}[\s.\-]\d{4})(?![\w\-])"
+        ),
+        1,
+    ),
+    (
         "date_of_birth",
         re.compile(
             r"(?i)\b(?:DOB|D\.O\.B\.?|date of birth|birth ?date|birthday|born(?: on)?)"
