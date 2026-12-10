@@ -54,4 +54,4 @@ No live model call was made. No API key was available, so the Anthropic, OpenAI,
 
 ## Left
 
-- `docs/REPORT.md`.
+Nothing from the plan. `docs/REPORT.md` is the final report for both repos: what works, how to run it, the pages, the test results, the known gaps, the categories that were hard to tell apart and the decisions for the researchers.
