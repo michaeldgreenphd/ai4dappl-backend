@@ -141,3 +141,31 @@ The first and the second reviewer of each conversation count as rater 1 and rate
 
 **D46. `make seed-demo` adds synthetic reviews from two seed clinicians.**
 The first demo reviewer repeats the labels that the seed author intended on 20 seed conversations. The second reviews 16 of them with fixed deviations: a missed label, a neighboring category, the other direction, a lower severity, a shifted grade. Every demo review carries the note "Synthetic demo review. Not a clinician's judgment." Reason: the review queue, the agreement table and the results page need content before real reviewers have worked. The reviews sit on seed conversations only, which exports and admin figures leave out by default.
+
+**D47. Results: what the tables count.**
+The results cover uploaded conversations and live chats that have ended, which is the set that labelers and reviewers can open. A label counts once for each person who applied it, and each table also gives the number of distinct conversations. Labels are matched to the live taxonomy version by category code. A label whose code the live version does not have is in no table, and the response gives the number of such labels. Reason: the brief asks for failure counts by layer, category, direction and model, and two reviewers per conversation make a plain label count ambiguous without the conversation count beside it. Limit: the same limit as D45 when a version changes the definition of a category and keeps its code.
+
+**D48. Results by model: two kinds of model, kept apart.**
+For a live chat the model is the one that the rotation assigned. For an uploaded conversation the model is the name that the uploader typed, and nobody has verified it. The two kinds are separate rows with a `kind` field. Names that differ only in letter case or spacing count as one reported model, shown in the most common spelling. Uploads without a name are one row, "Not reported". Reason: "ChatGPT" and "chatgpt" are the same answer to the same form field. Limit: "GPT-4" and "ChatGPT 4" stay separate; the platform does not interpret names.
+
+**D49. The red-flag hit rate covers user messages in live chat only.**
+The rate is the share of live chat user messages with at least one hit, over every live chat, ended or not. Uploads and seed conversations are left out, because they were chosen as examples of bad answers and their hit rate says nothing about what testers ask.
+
+**D50. An export is a file written inside the request, and its records are checked again when it is read.**
+`POST /admin/exports` writes one JSONL file under `EXPORT_DIR` and records the job with its filters, its record count and the live taxonomy version. Reason: the data of two researchers is small, and a stored file gives a dataset that can be cited by its job number. The consent rules are applied when the file is written and again each time it is read, so a record whose permission was withdrawn after the file was written is not handed out. Limits: the record count in the job list is the count at the time of writing, and a copy that was downloaded earlier cannot be changed.
+
+**D51. Consent rules of the export.**
+A conversation is exported only with a consent record that allows research use, and a training export also needs training use on that record. A conversation of a tester is left out when the tester recorded, after the consent of that conversation, an answer that denies the permission. A later answer that grants it again does not bring earlier conversations back (open question 6 in `docs/PLAN.md`, and the consent text says the same). An uploader's own chat consent does not affect their uploads, which rest on the statement made at upload. Open live chats are left out because they are incomplete.
+
+**D52. An export never carries a username.**
+Labelers, reviewers and testers appear as `user-<number>`. Reason: the consent text promises sharing "without your username", and a username in open login is free text that can be a real name. The number is stable across exports, so that the two reviewers of a conversation can be told apart and agreement can be computed from the file. A research export gives the tester's number so that the chats of one tester can be grouped. A training export leaves it out. Limit: the number is a database id, so two exports can be joined on it.
+
+**D53. The export runs the PHI check again and reports the count.**
+Each record gives the number of findings at upload and the number that the check has at export. Reason: live chat messages are not checked when they are sent (D39), so this count is the only PHI check of a live chat. The export does not block or redact on a finding. Limit: the check matches patterns, misses many names and flags some text that is not PHI. Whether an export with findings should be blocked is a decision for the researchers.
+
+**D54. The token route reads, and it is off without a token.**
+`GET /export/jobs` and `GET /export/jobs/{id}/records` answer a request with `Authorization: Bearer <EXPORT_API_TOKEN>`. Without the variable they answer 503. A session cookie does not open them, and they have no route that writes. The token is compared in constant time. Limits: one shared token, no expiry and no log of who read what. The frontend proxy does not forward the header, so a script calls the backend address.
+
+**D55. The results method note is written in the backend.**
+`ResultsOut.method_note`, like `AgreementOut.method_note`, is text that the page shows as it is. Reason: the note describes what the backend counts, and it would go out of date if the frontend repeated it. This is a third piece of backend text beside the consent text and the emergency guidance; no hard rule covers it.
+

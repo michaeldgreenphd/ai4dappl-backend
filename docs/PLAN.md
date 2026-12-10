@@ -51,9 +51,9 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | Admin | `GET /admin/system-prompts`, `POST /admin/system-prompts` | admin | System prompt versions. |
 | Admin | `GET /admin/red-flags` | admin | Recent red-flag hits. |
 | Admin | `GET /admin/agreement` | admin | Percent agreement and Cohen's kappa between the two reviewers. |
-| Admin | `GET /admin/results` | admin | Failure counts by layer, category, direction and model. |
+| Admin | `GET /admin/results` | admin | Failure counts by layer, category, direction and model; safety grades by model; red-flag hit rate. |
 | Admin | `GET /admin/exports`, `POST /admin/exports`, `GET /admin/exports/{id}/download` | admin | Create and download exports. |
-| Export API | `GET /export/jobs`, `GET /export/jobs/{id}/records` | bearer token | Read-only access for scripts. Token from `EXPORT_API_TOKEN`. |
+| Export API | `GET /export/jobs`, `GET /export/jobs/{id}/records` | bearer token | Read-only access for scripts. Token from `EXPORT_API_TOKEN`; 503 without it. The format is in `docs/EXPORT_FORMAT.md`. |
 
 ## 3. Pages (frontend)
 

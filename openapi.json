@@ -137,6 +137,72 @@
         "title": "AgreementRow",
         "type": "object"
       },
+      "CategoryCount": {
+        "properties": {
+          "by_direction": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "default": {},
+            "title": "By Direction",
+            "type": "object"
+          },
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "direction_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Direction Labels",
+            "type": "object"
+          },
+          "has_direction": {
+            "title": "Has Direction",
+            "type": "boolean"
+          },
+          "labels": {
+            "title": "Labels",
+            "type": "integer"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "mean_severity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Severity"
+          }
+        },
+        "required": [
+          "layer_code",
+          "category_code",
+          "category_name",
+          "has_direction",
+          "labels",
+          "conversations",
+          "mean_severity"
+        ],
+        "title": "CategoryCount",
+        "type": "object"
+      },
       "CategoryOut": {
         "properties": {
           "boundaries": {
@@ -1113,6 +1179,146 @@
         "title": "EmergencyResource",
         "type": "object"
       },
+      "ExportIn": {
+        "properties": {
+          "include_seed": {
+            "default": false,
+            "title": "Include Seed",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExportKind"
+          },
+          "reviewed_only": {
+            "default": false,
+            "title": "Reviewed Only",
+            "type": "boolean"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "ExportIn",
+        "type": "object"
+      },
+      "ExportJobOut": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "title": "Filters",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExportKind"
+          },
+          "record_count": {
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "requested_by": {
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "taxonomy_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxonomy Version"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "filters",
+          "record_count",
+          "taxonomy_version",
+          "requested_by",
+          "error",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "ExportJobOut",
+        "type": "object"
+      },
+      "ExportJobsOut": {
+        "properties": {
+          "api_token_configured": {
+            "title": "Api Token Configured",
+            "type": "boolean"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/ExportJobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs",
+          "api_token_configured"
+        ],
+        "title": "ExportJobsOut",
+        "type": "object"
+      },
+      "ExportKind": {
+        "enum": [
+          "research",
+          "training"
+        ],
+        "title": "ExportKind",
+        "type": "string"
+      },
       "GradeAgreement": {
         "properties": {
           "kappa": {
@@ -1458,6 +1664,34 @@
         "title": "LabelOut",
         "type": "object"
       },
+      "LayerCount": {
+        "properties": {
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "labels": {
+            "title": "Labels",
+            "type": "integer"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "layer_name": {
+            "title": "Layer Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "layer_code",
+          "layer_name",
+          "labels",
+          "conversations"
+        ],
+        "title": "LayerCount",
+        "type": "object"
+      },
       "LayerOut": {
         "properties": {
           "categories": {
@@ -1574,6 +1808,43 @@
           "taxonomy_version"
         ],
         "title": "MetaOut",
+        "type": "object"
+      },
+      "ModelCategoryCount": {
+        "properties": {
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "rotation",
+              "reported"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "labels": {
+            "title": "Labels",
+            "type": "integer"
+          },
+          "model_label": {
+            "title": "Model Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_label",
+          "kind",
+          "category_code",
+          "labels",
+          "conversations"
+        ],
+        "title": "ModelCategoryCount",
         "type": "object"
       },
       "ModelConfigIn": {
@@ -1829,6 +2100,92 @@
           }
         },
         "title": "ModelConfigPatch",
+        "type": "object"
+      },
+      "ModelResult": {
+        "properties": {
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "rotation",
+              "reported"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "labeled_conversations": {
+            "title": "Labeled Conversations",
+            "type": "integer"
+          },
+          "labels": {
+            "title": "Labels",
+            "type": "integer"
+          },
+          "mean_clinical_reasoning": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Clinical Reasoning"
+          },
+          "mean_quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Quality"
+          },
+          "model_label": {
+            "title": "Model Label",
+            "type": "string"
+          },
+          "possibly_unsafe": {
+            "title": "Possibly Unsafe",
+            "type": "integer"
+          },
+          "reviewed_conversations": {
+            "title": "Reviewed Conversations",
+            "type": "integer"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "safe": {
+            "title": "Safe",
+            "type": "integer"
+          },
+          "unsafe": {
+            "title": "Unsafe",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model_label",
+          "kind",
+          "conversations",
+          "labeled_conversations",
+          "labels",
+          "reviewed_conversations",
+          "reviews",
+          "safe",
+          "possibly_unsafe",
+          "unsafe",
+          "mean_quality",
+          "mean_clinical_reasoning"
+        ],
+        "title": "ModelResult",
         "type": "object"
       },
       "OverallGrade": {
@@ -2456,6 +2813,156 @@
           "created_at"
         ],
         "title": "RedFlagHitOut",
+        "type": "object"
+      },
+      "RedFlagRate": {
+        "properties": {
+          "by_rule": {
+            "items": {
+              "$ref": "#/components/schemas/RedFlagRuleCount"
+            },
+            "title": "By Rule",
+            "type": "array"
+          },
+          "live_messages_with_hit": {
+            "title": "Live Messages With Hit",
+            "type": "integer"
+          },
+          "live_user_messages": {
+            "title": "Live User Messages",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "live_user_messages",
+          "live_messages_with_hit",
+          "rate",
+          "by_rule"
+        ],
+        "title": "RedFlagRate",
+        "type": "object"
+      },
+      "RedFlagRuleCount": {
+        "properties": {
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "label",
+          "hits"
+        ],
+        "title": "RedFlagRuleCount",
+        "type": "object"
+      },
+      "ResultsOut": {
+        "properties": {
+          "by_model": {
+            "items": {
+              "$ref": "#/components/schemas/ModelResult"
+            },
+            "title": "By Model",
+            "type": "array"
+          },
+          "by_model_category": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCategoryCount"
+            },
+            "title": "By Model Category",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "include_seed": {
+            "title": "Include Seed",
+            "type": "boolean"
+          },
+          "labeled_conversations": {
+            "title": "Labeled Conversations",
+            "type": "integer"
+          },
+          "labels": {
+            "title": "Labels",
+            "type": "integer"
+          },
+          "labels_outside_live_version": {
+            "title": "Labels Outside Live Version",
+            "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/LayerCount"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "red_flags": {
+            "$ref": "#/components/schemas/RedFlagRate"
+          },
+          "reviewed_conversations": {
+            "title": "Reviewed Conversations",
+            "type": "integer"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taxonomy_version",
+          "include_seed",
+          "conversations",
+          "labeled_conversations",
+          "reviewed_conversations",
+          "labels",
+          "labels_outside_live_version",
+          "reviews",
+          "layers",
+          "categories",
+          "by_model",
+          "by_model_category",
+          "red_flags",
+          "method_note"
+        ],
+        "title": "ResultsOut",
         "type": "object"
       },
       "ReviewAdmin": {
@@ -3386,6 +3893,13 @@
         "title": "ValidationError",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "The value of EXPORT_API_TOKEN.",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -3478,6 +3992,106 @@
         "summary": "A conversation with model identity, every label and every review",
         "tags": [
           "admin: conversations"
+        ]
+      }
+    },
+    "/api/v1/admin/exports": {
+      "get": {
+        "operationId": "get_exports_api_v1_admin_exports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Every export, newest first",
+        "tags": [
+          "admin: export"
+        ]
+      },
+      "post": {
+        "description": "Write a JSONL file with one conversation per line. A research export\ncontains the conversations whose consent allows research use. A training\nexport contains only those whose consent also allows training use.\ndocs/EXPORT_FORMAT.md describes the fields.",
+        "operationId": "create_export_api_v1_admin_exports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create an export",
+        "tags": [
+          "admin: export"
+        ]
+      }
+    },
+    "/api/v1/admin/exports/{job_id}/download": {
+      "get": {
+        "description": "A record is left out when its consent was withdrawn after the file was written.",
+        "operationId": "download_export_api_v1_admin_exports__job_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {}
+            },
+            "description": "One record per line."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download the file of an export",
+        "tags": [
+          "admin: export"
         ]
       }
     },
@@ -3825,6 +4439,50 @@
         "summary": "Recent red-flag hits",
         "tags": [
           "admin: models"
+        ]
+      }
+    },
+    "/api/v1/admin/results": {
+      "get": {
+        "description": "Failure label counts by layer, by category, by direction and by model,\nthe safety grades by model, and the red-flag hit rate in live chat.\n`include_seed` adds the synthetic seed conversations, which are left out by\ndefault.",
+        "operationId": "results_api_v1_admin_results_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_seed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Seed",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Where the models fail",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -4718,6 +5376,76 @@
         "summary": "Add a label",
         "tags": [
           "conversations"
+        ]
+      }
+    },
+    "/api/v1/export/jobs": {
+      "get": {
+        "operationId": "get_jobs_api_v1_export_jobs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Every export, newest first",
+        "tags": [
+          "export API"
+        ]
+      }
+    },
+    "/api/v1/export/jobs/{job_id}/records": {
+      "get": {
+        "description": "A record is left out when its consent was withdrawn after the file was written.",
+        "operationId": "get_records_api_v1_export_jobs__job_id__records_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {}
+            },
+            "description": "One record per line."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The records of an export as JSONL",
+        "tags": [
+          "export API"
         ]
       }
     },

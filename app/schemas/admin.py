@@ -317,8 +317,14 @@ class LayerCount(Schema):
     conversations: int
 
 
+# "rotation": the model that the rotation assigned to a live chat.
+# "reported": the name that the uploader typed for an uploaded conversation.
+ModelKind = Literal["rotation", "reported"]
+
+
 class ModelCategoryCount(Schema):
     model_label: str
+    kind: ModelKind
     category_code: str
     labels: int
     conversations: int
@@ -326,14 +332,17 @@ class ModelCategoryCount(Schema):
 
 class ModelResult(Schema):
     model_label: str
-    kind: Literal["rotation", "reported"]
+    kind: ModelKind
     conversations: int
+    # Conversations with at least one failure label.
+    labeled_conversations: int
+    labels: int
     reviewed_conversations: int
     reviews: int
+    # Reviews by safety grade.
     safe: int
     possibly_unsafe: int
     unsafe: int
-    labels: int
     mean_quality: float | None
     mean_clinical_reasoning: float | None
 
@@ -358,11 +367,17 @@ class ResultsOut(Schema):
     conversations: int
     labeled_conversations: int
     reviewed_conversations: int
+    # Labels in the tables below, and labels whose category code the live
+    # taxonomy version does not have. The second kind is in no table.
+    labels: int
+    labels_outside_live_version: int
+    reviews: int
     layers: list[LayerCount]
     categories: list[CategoryCount]
     by_model: list[ModelResult]
     by_model_category: list[ModelCategoryCount]
     red_flags: RedFlagRate
+    method_note: str
 
 
 class AgreementRow(Schema):
@@ -420,7 +435,8 @@ class ExportIn(Schema):
     # Leave out conversations that nobody has reviewed.
     reviewed_only: bool = False
     sources: list[ConversationSource] = Field(
-        default_factory=lambda: [ConversationSource.UPLOADED, ConversationSource.LIVE_CHAT]
+        default_factory=lambda: [ConversationSource.UPLOADED, ConversationSource.LIVE_CHAT],
+        min_length=1,
     )
 
 

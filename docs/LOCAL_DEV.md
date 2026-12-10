@@ -55,6 +55,18 @@ After `make openapi`, run `npm run generate:api` in the frontend so that its cli
 
 Settings come from environment variables or from a `.env` file in the repo root. `.env.example` lists them. None is needed for local development.
 
+## Exports
+
+Sign in as Admin and open Export to create and download a JSONL file. The files are stored in `var/exports`. `docs/EXPORT_FORMAT.md` describes the format.
+
+A script can read exports without a login when the backend has a token. Put `EXPORT_API_TOKEN=<a long random value>` in `.env`, restart the backend, and send the token to the backend address:
+
+```bash
+curl -H "Authorization: Bearer $EXPORT_API_TOKEN" http://localhost:8000/api/v1/export/jobs
+```
+
+Without the variable these routes answer 503.
+
 ## Using a live model
 
 Live models are off after seeding. To try one:

@@ -2,6 +2,7 @@
 
 from app.routers import (
     admin_conversations,
+    admin_exports,
     admin_models,
     admin_overview,
     admin_results,
@@ -11,6 +12,7 @@ from app.routers import (
     chat,
     consent,
     conversations,
+    export_api,
     meta,
     proposals,
     review,
@@ -32,4 +34,6 @@ ROUTERS = [
     admin_taxonomy.router,
     admin_models.router,
     admin_results.router,
+    admin_exports.router,
+    export_api.router,
 ]

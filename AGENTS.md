@@ -50,7 +50,7 @@ app/
   chat/            consent rules, model rotation, the streaming chat service
   review/          review queue, agreement statistics, synthetic demo reviews
   results/         counts for the admin results page
-  export/          JSONL export builder
+  export/          the export record, the consent filters and the JSONL file
   seed.py          loads taxonomy files, safety files and synthetic seed data
 taxonomy/v0.1.yaml       taxonomy seed file, one file per version
 safety/                  red-flag rules and system prompt seed files, versioned
@@ -69,7 +69,7 @@ How the two repos depend on each other:
 - The frontend generates its TypeScript client from this file. The frontend contains no rule that this backend also enforces.
 - A test fails when `openapi.json` does not match the app. Run `make openapi` after any change to a route or a schema.
 
-Interface text lives in the frontend, with two exceptions that live here because hard rules cover them: the consent text (`consent/`) and the emergency guidance shown on a red-flag hit (`safety/`).
+Interface text lives in the frontend, with two exceptions that live here because hard rules cover them: the consent text (`consent/`) and the emergency guidance shown on a red-flag hit (`safety/`). The method notes of the results and agreement figures are also written here, next to the code that they describe.
 
 ## 4. Hard rules
 
@@ -100,6 +100,9 @@ Interface text lives in the frontend, with two exceptions that live here because
 - A user cannot start or continue a chat without a recorded consent for the current consent version that allows research use. The backend enforces this in `app/chat/consent.py`; the frontend check is a convenience.
 - Every conversation links to a consent record. A conversation without one is never exported.
 - The training export includes a conversation only when its consent allows training use and the user has not withdrawn that permission since.
+- A withdrawal also removes the user's earlier conversations from later exports. `app/export/jobs.py` applies the consent rules when it writes a file and again each time the file is read.
+- An export never carries a username. People appear as `user-<number>`.
+- The export routes behind the admin API token only read, and they answer 503 when `EXPORT_API_TOKEN` is not set. `docs/EXPORT_FORMAT.md` describes the record; a test fails when a field is missing from it.
 
 ### PHI check
 

@@ -96,6 +96,8 @@ def test_admin_schemas_are_reached_only_through_admin_routes(app: FastAPI) -> No
         "ResultsOut",
         "AgreementOut",
         "ReviewAdmin",
+        "ExportJobOut",
+        "ExportJobsOut",
     ):
         assert admin_only not in names
     # The review routes are covered by the check: they return these public schemas.
