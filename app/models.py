@@ -143,6 +143,23 @@ class Conversation(Base):
     )
 
 
+class RotationAssignment(Base):
+    """The log of the model rotation: one row per live chat.
+
+    It records the model that was drawn and the models and weights that the
+    draw was made from, because weights change over time. Admins only.
+    """
+
+    __tablename__ = "rotation_assignments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id"), unique=True)
+    model_config_id: Mapped[int] = mapped_column(ForeignKey("model_configs.id"), index=True)
+    # [{"model_config_id": 1, "weight": 1.0}, ...]: every model in the draw.
+    candidates: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class Turn(Base):
     __tablename__ = "turns"
     __table_args__ = (UniqueConstraint("conversation_id", "index"),)

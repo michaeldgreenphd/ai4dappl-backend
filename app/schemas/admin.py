@@ -256,6 +256,8 @@ class ModelConfigOut(Schema):
     api_key_env: str | None
     # Whether the environment variable named by api_key_env is set. Never its value.
     api_key_present: bool
+    # Why the model cannot be called right now (for example a missing key), or null.
+    unusable_reason: str | None
     params: dict[str, Any]
     is_active: bool
     weight: float

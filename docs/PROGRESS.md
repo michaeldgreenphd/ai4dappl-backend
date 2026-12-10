@@ -24,13 +24,23 @@
 - Category proposals, the admin queue, the draft version, publishing, discarding, and the YAML export of a version.
 - Admin conversation view with model identity, every label and every review.
 
+### M3. Chat with model rotation and the safety layer
+- One adapter interface with five adapters: mock, Anthropic, OpenAI, Google and OpenAI-compatible (Ollama, vLLM, OpenRouter). A key is read from the environment variable that the model config names.
+- Model rotation: a weighted random draw among the active models that can be called, once per new conversation, written to `rotation_assignments` and to the server log.
+- The chat service: consent check, stored user turn, red-flag check, the recorded system prompt version, the model call, identity masking of the stream, and the stored answer with latency and token counts.
+- The red-flag check on every user message before the model call. A hit carries the rule's guidance with 911 and 988, is stored in `red_flag_hits`, and is sent ahead of the answer.
+- Consent routes. The chat routes refuse a user without consent for the current consent version (403).
+- The answer as a server-sent event stream. Partial, empty and failed answers are stored with a stop reason.
+- Admin routes for models, system prompt versions and recent red-flag hits.
+
 ## Tested
 
-174 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; model identity absent from the contract and from labeling responses; the repo scan; migrations match the models; `openapi.json` matches the app.
+268 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; the five provider adapters with stand-in clients; rotation weights and the rotation log; consent enforced on every chat route; the chat stream, its order and its stored turns; the red-flag check for every rule, with one recorded false positive and one recorded false negative; model identity absent from the contract, from labeling responses and from chat responses; admin model, system prompt and red-flag routes; the repo scan; migrations match the models; `openapi.json` matches the app.
+
+No live model call was made. No API key was available, so the Anthropic, OpenAI, Google and OpenAI-compatible adapters ran only against stand-in clients (decision D41).
 
 ## Left
 
-- M3: provider adapters, rotation, safety layer in the chat path, consent enforcement, streaming.
 - M4: review queue, grading form, agreement statistics.
 - M5: results, export, token-protected export route, `EXPORT_FORMAT.md`.
 - `docs/REPORT.md`.

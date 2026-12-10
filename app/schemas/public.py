@@ -280,6 +280,21 @@ class ConsentIn(Schema):
     allow_training_use: bool
 
 
+class ChatSummary(Schema):
+    """One of the signed-in user's own live chats."""
+
+    id: int
+    title: str
+    status: ConversationStatus
+    created_at: datetime
+    last_activity_at: datetime
+    turn_count: int
+
+
+class ChatList(Schema):
+    items: list[ChatSummary]
+
+
 class ChatMessageIn(Schema):
     text: str = Field(min_length=1)
 
@@ -302,6 +317,9 @@ class ChatEventDelta(Schema):
 
 
 class ChatEventDone(Schema):
+    """The stored answer. Its text replaces the deltas. The text is empty when
+    the model gave no answer."""
+
     type: Literal["done"] = "done"
     turn: TurnPublic
 

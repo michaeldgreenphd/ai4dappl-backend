@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # Upper bound on the text of one upload or one chat message, in characters.
     max_upload_chars: int = 400_000
     max_message_chars: int = 8_000
+    # A live chat takes no further message after this many turns. This bounds the cost
+    # of one conversation on a live model.
+    max_chat_turns: int = 60
 
     @property
     def open_login(self) -> bool:

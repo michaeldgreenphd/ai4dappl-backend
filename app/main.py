@@ -1,10 +1,13 @@
 """The app factory."""
 
+import random
+
 from fastapi import FastAPI
 
 from app.auth.provider import get_auth_provider
 from app.config import Settings, check_startup, get_settings
 from app.db import make_engine, make_session_factory
+from app.providers.registry import ProviderRegistry
 from app.routers import ROUTERS
 
 API_VERSION = "0.1.0"
@@ -32,6 +35,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
     app.state.auth_provider = get_auth_provider(settings)
+    # The chat service gets its adapters and its random source from here, so
+    # that tests can replace both.
+    app.state.providers = ProviderRegistry(settings)
+    app.state.rng = random.Random()
 
     for router in ROUTERS:
         app.include_router(router, prefix=API_PREFIX)

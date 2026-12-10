@@ -18,6 +18,7 @@ Every table has an integer primary key and a `created_at` timestamp in UTC. Choi
 | `Conversation` | public_id, source (`uploaded`, `live_chat`), title, created_by, model_config, source_model_label, system_prompt, consent, phi_status, phi_findings_count, status, is_seed | `model_config` is the model that rotation assigned. `source_model_label` is what the uploader reported. |
 | `Turn` | conversation, index, role, text, model_config, served_model, latency_ms, input_tokens, output_tokens, stop_reason | Model fields, latency and token counts are visible to admins only. |
 | `RedFlagHit` | conversation, turn, rule_id, rules_version, matched_text | One row per rule that matched a user message. |
+| `RotationAssignment` | conversation, model_config, candidates | One row per draw: the model that was drawn and the candidates with their weights. |
 | `TaxonomyVersion` | version, status (`draft`, `live`, `archived`), file_hash, notes | Exactly one live version. |
 | `TaxonomyLayer` | version, code, name, description | Layer A and layer B in version 0.1. |
 | `TaxonomyCategory` | version, layer, code, name, definition, good_practice, example, severity_scale, has_direction, directions | `directions` lists the allowed directions of a two-sided category. |
@@ -37,7 +38,7 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | Taxonomy | `GET /taxonomy` | admin, clinician | The live version, grouped by layer. |
 | Proposals | `POST /proposals`, `GET /proposals` | admin, clinician | Propose a category; list your own proposals. |
 | Taxonomy admin | `GET /admin/taxonomy`, `GET /admin/taxonomy/versions/{version}/yaml` | admin | Read the live version, the draft and the version list; download a version as a seed file. |
-| Taxonomy admin | `GET /admin/taxonomy`, `GET /admin/taxonomy/versions/{version}/yaml`, `GET /admin/proposals`, `POST /admin/proposals/{id}/accept`, `POST /admin/proposals/{id}/reject`, `POST /admin/taxonomy/draft/publish`, `DELETE /admin/taxonomy/draft` | admin | Proposal queue; accept into a draft; publish the draft. |
+| Taxonomy admin | `GET /admin/proposals`, `POST /admin/proposals/{id}/accept`, `POST /admin/proposals/{id}/reject`, `POST /admin/taxonomy/draft/publish`, `DELETE /admin/taxonomy/draft` | admin | Proposal queue; accept into a draft; publish or discard the draft. |
 | Upload | `POST /admin/uploads/parse`, `POST /admin/uploads/check`, `POST /admin/uploads` | admin | Parse into turns with PHI findings; re-check or redact edited turns; save (409 with the findings when the PHI check blocks the save). |
 | Conversations | `GET /conversations`, `GET /conversations/{id}` | admin, clinician | List and read, public schema. |
 | Labels | `POST /conversations/{id}/labels`, `DELETE /labels/{id}` | admin, clinician | A labeler's own labels. `GET /conversations/{id}` returns them with the conversation. |
@@ -66,9 +67,11 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | `/review/{id}` | How good is this answer? | admin, clinician |
 | `/admin/taxonomy` | What is in the failure taxonomy? | admin |
 | `/admin/models` | Which models answer chat messages? | admin |
+| `/admin/safety` | Which messages did the red-flag check match? | admin |
 | `/admin/results` | Where do the models fail? | admin |
 | `/admin/export` | Which data do you want to export? | admin |
-| `/chat` | Ask a health question | any role, after consent |
+| `/chat` | What is your health question? | any role, after consent |
+| `/chat/consent` | Which uses of your conversations do you allow? | any role |
 
 ## 4. Milestones
 

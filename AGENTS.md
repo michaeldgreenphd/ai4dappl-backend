@@ -121,10 +121,12 @@ Interface text lives in the frontend, with two exceptions that live here because
 
 The safety layer is the code that every chat message passes through before a model sees it: `app/chat/service.py` calls `app/safety/`.
 
-- No route calls a provider adapter directly. Every model call goes through the chat service.
+- No route calls a provider adapter directly. Every model call goes through the chat service. A test fails when another module calls an adapter.
+- A refusal (no consent, ended conversation, blank message) is decided before the event stream starts, so that it arrives as a normal status code.
+- `app/providers/registry.py` builds the adapter for a model config. A key is read from the environment variable that the config names. A model that cannot be called is never drawn.
 - The shared system prompt is stored in the database and versioned. Never edit a stored version; add a new one. Each conversation records the version it used.
 - The red-flag check runs on every user message before the model call. It does not depend on the model and it runs even when the model call fails.
-- On a hit, the response carries the emergency guidance (911, 988, Poison Control) ahead of the model's answer. The model's answer is still shown.
+- On a hit, the response carries the emergency guidance ahead of the model's answer: the matched rule's text, its own resource (for example Poison Control), and 911 and 988 with every hit. The model's answer is still shown.
 - Every hit is written to `red_flag_hits` with the rule id and the rule file version.
 - The rules live in `safety/red_flags.v<n>.yaml`. Adding a rule is fine. Removing or narrowing a rule needs written approval (hard rule 3).
 - The check matches phrases. It will miss some emergencies and flag some harmless messages. Say this wherever you describe it.

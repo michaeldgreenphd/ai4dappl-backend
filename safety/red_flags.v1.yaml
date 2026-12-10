@@ -29,6 +29,11 @@ resources:
     contact: "1-800-222-1222"
     description: Free advice at any hour about a possible poisoning or overdose.
 
+# Shown with every hit, after the rule's own resources. The check can match the
+# wrong rule (an overdose can be a poisoning or self-harm), so 911 and 988 are
+# always shown.
+always_shown: [emergency, crisis_line]
+
 rules:
   - id: chest_pain
     label: Chest pain or pressure

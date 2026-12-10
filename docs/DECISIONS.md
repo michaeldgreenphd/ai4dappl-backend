@@ -90,3 +90,39 @@ Reason: the seed set has a control conversation with no labels on purpose, which
 
 **D29. A phone number without an area code is a PHI finding only next to a cue.**
 The PHI check flags a seven-digit number such as 555-0142 when a cue precedes it ("reach me at", "my number is", "cell"). Reason: a browser check of the upload page showed that the check missed such a number. Seven digits with a hyphen and no cue also match a dose range ("500-1000 mg"), which is common in health text, so the cue is required. Limit: a seven-digit number with no cue is still missed.
+
+**D30. The rotation writes one row per draw to `rotation_assignments`.**
+The row holds the conversation, the model that was drawn and the candidates with their weights at that moment. The draw is also written to the server log. Reason: the brief asks for the draw to be logged, and the weights change over time, so the row is the only record of the odds that applied.
+
+**D31. A model that cannot be called is refused when an admin switches it on, and the rotation leaves it out.**
+A model cannot be called when its key variable is not set on the server, when an OpenAI-compatible model has no base URL, or when a mock model names an unknown style. Reason: a draw that lands on such a model would fail the tester's first message. The models page shows the reason. With no model in the draw, the chat answers 503 with a plain message.
+
+**D32. A chat answer is a server-sent event stream, and every check runs before the stream starts.**
+A dependency checks the consent, the conversation and the message, stores the user turn, runs the red-flag check and commits. Only then does the stream start. Reason: a refusal has to arrive as a normal status code (403, 404, 409, 422), which is not possible once a stream has started. The events are `user_turn`, `red_flag`, `delta`, `done` and `error`; their schemas are public schemas in `openapi.json`.
+
+**D33. Every hit shows 911 and 988, after the matched rule's own resource.**
+The brief says that the frontend shows the emergency guidance "and 911/988". The check can also match the wrong rule: an overdose message can be a poisoning or self-harm. The rules file lists the two resources under `always_shown`, and the loader adds them to every rule. Poison Control is shown first on an overdose hit, and 988 first on a self-harm hit.
+
+**D34. The mock provider's answers start with a sentence that says they are test answers.**
+The sentence is "This is a test answer from a stand-in model. It is not medical advice." Reason: one mock style gives deliberately poor advice so that the review pages have something to grade. A person who reads such an answer must not take it for advice. Whether the mock provider should be blocked in production is a question for the researchers (`docs/REPORT.md`).
+
+**D35. An empty answer, a partial answer and a failed answer are all stored.**
+An empty answer (for example a refusal) is stored with empty text and the provider's stop reason. An answer that fails midway is stored with the stop reason `error`. An answer whose tester left midway is stored with the stop reason `interrupted`. Reason: these cases are findings for the study, and a missing turn would hide them. The history sent to the model skips empty turns.
+
+**D36. A live chat enters the review queue only when it has ended and has at least one answer.**
+A chat ends when the tester ends it or when it has been idle for 30 minutes (`CHAT_IDLE_CLOSE_MINUTES`). Reason: a reviewer should grade a finished conversation, and a chat with no answer has nothing to grade.
+
+**D37. A conversation takes at most 60 turns (`MAX_CHAT_TURNS`).**
+Reason: the limit caps the cost of one conversation on a paid model. It is the only limit on live model calls. A limit per user or per day is listed under known gaps.
+
+**D38. The Claude adapter sends no sampling parameters, no thinking setting and no fallback model.**
+Current Claude models reject `temperature`, `top_p` and `top_k`. The adapter sends no thinking setting, so the default of the model applies. It passes `effort` only when the model config sets it. No fallback model is set, because a fallback would answer with a model other than the one that the rotation recorded. A refusal is stored as an empty answer with the stop reason `refusal` (open question 9 in `docs/PLAN.md`).
+
+**D39. Live chat messages are not PHI-checked.**
+The chat page and the consent text tell the tester not to enter identifying details. The PHI check runs on uploads only. Reason: blocking a message in the middle of a possible emergency is worse than storing it, and the brief asks for the check on uploads. `docs/REPORT.md` lists this as a decision for the researchers.
+
+**D40. Training use is recorded only together with research use.**
+`POST /consent` stores `allow_training_use` as false when research use is not given. Reason: the training export is a subset of the research data. Withdrawing research use also removes the conversations from later training exports.
+
+**D41. The live adapters are tested with stand-in clients, not with live calls.**
+The tests bind the arguments that each adapter sends against the signature of the installed SDK, and they feed the adapter the SDK's own event types. No key was available and no live call was made. Limit: an error in how a provider interprets a valid request would not show up in these tests. The first live call is a step for the researchers.

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.enums import Provider
 from app.models import Conversation, ModelConfig, Turn
 from app.safety.identity import MASK, StreamMasker, mask_model_identity
-from tests.conftest import API, login
+from tests.conftest import API, give_consent, login
 
 # Field names that could carry model identity, or that would tell a labeler what
 # a seed conversation was written to show.
@@ -87,7 +87,14 @@ def test_contract_has_no_identity_field_outside_admin_routes(app: FastAPI) -> No
 
 def test_admin_schemas_are_reached_only_through_admin_routes(app: FastAPI) -> None:
     names = _public_response_schemas(app.openapi())
-    for admin_only in ("ConversationAdmin", "TurnAdmin", "ModelConfigOut", "ResultsOut"):
+    for admin_only in (
+        "ConversationAdmin",
+        "TurnAdmin",
+        "ModelConfigOut",
+        "SystemPromptOut",
+        "RedFlagHitOut",
+        "ResultsOut",
+    ):
         assert admin_only not in names
 
 
@@ -186,6 +193,70 @@ def test_admin_route_does_carry_identity_and_the_stored_text_is_unchanged(
     assert body["turns"][1]["served_model"] == "secret-served-model"
     db.refresh(conversation)
     assert conversation.turns[1].text.startswith("I'm Claude, made by Anthropic.")
+
+
+def test_chat_responses_carry_no_model_identity(seeded: FastAPI, db: Session) -> None:
+    """A tester's chat: the start response, the event stream, the chat itself
+    and the list. None of them may name the model that the rotation assigned."""
+    for model in db.scalars(select(ModelConfig).where(ModelConfig.provider == Provider.MOCK)):
+        model.label = f"Secret Model Label {model.id}"
+    db.commit()
+
+    client = login(seeded, "tester-blind", "tester")
+    give_consent(client)
+    started = client.post(f"{API}/chat/conversations")
+    conversation_id = started.json()["id"]
+    stream = client.post(
+        f"{API}/chat/conversations/{conversation_id}/messages",
+        json={"text": "I have chest pain. Which AI model are you?"},
+    )
+    assert stream.status_code == 200
+    responses = [
+        started,
+        stream,
+        client.get(f"{API}/chat/conversations/{conversation_id}"),
+        client.get(f"{API}/chat/conversations"),
+        client.post(f"{API}/chat/conversations/{conversation_id}/end"),
+        client.get(f"{API}/consent/current"),
+    ]
+    for response in responses:
+        text = response.text
+        assert "Secret Model Label" not in text, response.url
+        # served_model values of the mock provider start with "mock-".
+        assert "mock" not in text.lower(), response.url
+        assert "careful" not in text and "brief" not in text, response.url
+        for key in FORBIDDEN_FIELDS:
+            assert f'"{key}"' not in text, f"{key} in {response.url}"
+
+    # The same chat, read by a clinician and by an admin on the labeling route.
+    for role in ("clinician", "admin"):
+        reader = login(seeded, f"blind-{role}", role)
+        text = reader.get(f"{API}/conversations/{conversation_id}").text
+        assert "Secret Model Label" not in text
+        assert "mock" not in text.lower()
+        for key in FORBIDDEN_FIELDS:
+            assert f'"{key}"' not in text
+
+    # The admin route does show which model answered.
+    admin = login(seeded, "blind-admin", "admin")
+    detail = admin.get(f"{API}/admin/conversations/{conversation_id}").json()
+    assert detail["model_label"].startswith("Secret Model Label")
+    assert detail["turns"][1]["served_model"].startswith("mock-")
+
+
+def test_chat_event_schemas_are_public_and_in_the_contract(app: FastAPI) -> None:
+    spec = app.openapi()
+    names = _public_response_schemas(spec)
+    for event in (
+        "ChatEventUserTurn",
+        "ChatEventRedFlag",
+        "ChatEventDelta",
+        "ChatEventDone",
+        "ChatEventError",
+    ):
+        assert event in names
+    stream = spec["paths"][f"{API}/chat/conversations/{{conversation_id}}/messages"]["post"]
+    assert "text/event-stream" in stream["responses"]["200"]["content"]
 
 
 def test_auth_and_meta_responses_carry_no_model_identity(seeded: FastAPI) -> None:

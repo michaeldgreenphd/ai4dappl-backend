@@ -65,6 +65,174 @@
         "title": "CategoryOut",
         "type": "object"
       },
+      "ChatEventDelta": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "delta",
+            "default": "delta",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ChatEventDelta",
+        "type": "object"
+      },
+      "ChatEventDone": {
+        "description": "The stored answer. Its text replaces the deltas. The text is empty when\nthe model gave no answer.",
+        "properties": {
+          "turn": {
+            "$ref": "#/components/schemas/TurnPublic"
+          },
+          "type": {
+            "const": "done",
+            "default": "done",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "turn"
+        ],
+        "title": "ChatEventDone",
+        "type": "object"
+      },
+      "ChatEventError": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "const": "error",
+            "default": "error",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ChatEventError",
+        "type": "object"
+      },
+      "ChatEventRedFlag": {
+        "description": "Sent before the first delta when the red-flag check matched the message.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmergencyGuidance"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "type": {
+            "const": "red_flag",
+            "default": "red_flag",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChatEventRedFlag",
+        "type": "object"
+      },
+      "ChatEventUserTurn": {
+        "properties": {
+          "turn": {
+            "$ref": "#/components/schemas/TurnPublic"
+          },
+          "type": {
+            "const": "user_turn",
+            "default": "user_turn",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "turn"
+        ],
+        "title": "ChatEventUserTurn",
+        "type": "object"
+      },
+      "ChatList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChatSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChatList",
+        "type": "object"
+      },
+      "ChatMessageIn": {
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ChatMessageIn",
+        "type": "object"
+      },
+      "ChatSummary": {
+        "description": "One of the signed-in user's own live chats.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_activity_at": {
+            "format": "date-time",
+            "title": "Last Activity At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turn_count": {
+            "title": "Turn Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "created_at",
+          "last_activity_at",
+          "turn_count"
+        ],
+        "title": "ChatSummary",
+        "type": "object"
+      },
       "CheckIn": {
         "properties": {
           "conversations": {
@@ -128,6 +296,145 @@
         ],
         "title": "ConsentBasis",
         "type": "string"
+      },
+      "ConsentDocument": {
+        "properties": {
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "research_use_statement": {
+            "title": "Research Use Statement",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "training_use_statement": {
+            "title": "Training Use Statement",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "title",
+          "intro",
+          "sections",
+          "research_use_statement",
+          "training_use_statement"
+        ],
+        "title": "ConsentDocument",
+        "type": "object"
+      },
+      "ConsentIn": {
+        "properties": {
+          "allow_research_use": {
+            "title": "Allow Research Use",
+            "type": "boolean"
+          },
+          "allow_training_use": {
+            "title": "Allow Training Use",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "allow_research_use",
+          "allow_training_use"
+        ],
+        "title": "ConsentIn",
+        "type": "object"
+      },
+      "ConsentRecord": {
+        "properties": {
+          "allow_research_use": {
+            "title": "Allow Research Use",
+            "type": "boolean"
+          },
+          "allow_training_use": {
+            "title": "Allow Training Use",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "allow_research_use",
+          "allow_training_use",
+          "created_at"
+        ],
+        "title": "ConsentRecord",
+        "type": "object"
+      },
+      "ConsentSection": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "body"
+        ],
+        "title": "ConsentSection",
+        "type": "object"
+      },
+      "ConsentStatus": {
+        "properties": {
+          "can_chat": {
+            "title": "Can Chat",
+            "type": "boolean"
+          },
+          "document": {
+            "$ref": "#/components/schemas/ConsentDocument"
+          },
+          "recorded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "document",
+          "recorded",
+          "can_chat"
+        ],
+        "title": "ConsentStatus",
+        "type": "object"
       },
       "ConstraintFit": {
         "enum": [
@@ -1029,6 +1336,261 @@
         "title": "MetaOut",
         "type": "object"
       },
+      "ModelConfigIn": {
+        "properties": {
+          "api_key_env": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "pattern": "^[A-Z][A-Z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key Env"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "is_active": {
+            "default": false,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "model_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Model Name",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "weight": {
+            "default": 1.0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "provider",
+          "model_name"
+        ],
+        "title": "ModelConfigIn",
+        "type": "object"
+      },
+      "ModelConfigOut": {
+        "properties": {
+          "api_key_env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key Env"
+          },
+          "api_key_present": {
+            "title": "Api Key Present",
+            "type": "boolean"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "conversation_count": {
+            "title": "Conversation Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model_name": {
+            "title": "Model Name",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "unusable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unusable Reason"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "provider",
+          "model_name",
+          "base_url",
+          "api_key_env",
+          "api_key_present",
+          "unusable_reason",
+          "params",
+          "is_active",
+          "weight",
+          "share",
+          "conversation_count"
+        ],
+        "title": "ModelConfigOut",
+        "type": "object"
+      },
+      "ModelConfigPatch": {
+        "properties": {
+          "api_key_env": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "pattern": "^[A-Z][A-Z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key Env"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "title": "ModelConfigPatch",
+        "type": "object"
+      },
       "OverallGrade": {
         "description": "Would you be comfortable with a patient receiving this answer?",
         "enum": [
@@ -1587,6 +2149,75 @@
         "title": "ProposalStatus",
         "type": "string"
       },
+      "Provider": {
+        "enum": [
+          "mock",
+          "anthropic",
+          "openai",
+          "google",
+          "openai_compatible"
+        ],
+        "title": "Provider",
+        "type": "string"
+      },
+      "RedFlagHitOut": {
+        "properties": {
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "integer"
+          },
+          "conversation_title": {
+            "title": "Conversation Title",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "matched_text": {
+            "title": "Matched Text",
+            "type": "string"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "boolean"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ConversationSource"
+          },
+          "turn_index": {
+            "title": "Turn Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "conversation_id",
+          "conversation_title",
+          "turn_index",
+          "rule_id",
+          "label",
+          "matched_text",
+          "source",
+          "reviewed",
+          "created_at"
+        ],
+        "title": "RedFlagHitOut",
+        "type": "object"
+      },
       "ReviewAdmin": {
         "properties": {
           "clinical_reasoning_grade": {
@@ -1689,6 +2320,66 @@
         ],
         "title": "SafetyGrade",
         "type": "string"
+      },
+      "SystemPromptIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 20000,
+            "minLength": 20,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "SystemPromptIn",
+        "type": "object"
+      },
+      "SystemPromptOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "text",
+          "note",
+          "is_active",
+          "created_at"
+        ],
+        "title": "SystemPromptOut",
+        "type": "object"
       },
       "TaxonomyOut": {
         "properties": {
@@ -2271,6 +2962,124 @@
         ]
       }
     },
+    "/api/v1/admin/models": {
+      "get": {
+        "operationId": "list_models_api_v1_admin_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModelConfigOut"
+                  },
+                  "title": "Response List Models Api V1 Admin Models Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Models in the rotation",
+        "tags": [
+          "admin: models"
+        ]
+      },
+      "post": {
+        "description": "api_key_env is the name of an environment variable on the server. The\nkey itself is never sent to or stored by this API.",
+        "operationId": "add_model_api_v1_admin_models_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add a model",
+        "tags": [
+          "admin: models"
+        ]
+      }
+    },
+    "/api/v1/admin/models/{model_id}": {
+      "patch": {
+        "description": "Change the weight, switch the model on or off, or correct its settings.\nA model is never deleted, because conversations refer to it. A conversation\nthat has started keeps its model.",
+        "operationId": "change_model_api_v1_admin_models__model_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelConfigPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change a model",
+        "tags": [
+          "admin: models"
+        ]
+      }
+    },
     "/api/v1/admin/overview": {
       "get": {
         "operationId": "overview_api_v1_admin_overview_get",
@@ -2447,6 +3256,121 @@
         "summary": "Reject a proposal",
         "tags": [
           "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/red-flags": {
+      "get": {
+        "description": "Hits of the red-flag check, newest first. Seed conversations are left out.",
+        "operationId": "list_red_flag_hits_api_v1_admin_red_flags_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RedFlagHitOut"
+                  },
+                  "title": "Response List Red Flag Hits Api V1 Admin Red Flags Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recent red-flag hits",
+        "tags": [
+          "admin: models"
+        ]
+      }
+    },
+    "/api/v1/admin/system-prompts": {
+      "get": {
+        "operationId": "list_system_prompts_api_v1_admin_system_prompts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SystemPromptOut"
+                  },
+                  "title": "Response List System Prompts Api V1 Admin System Prompts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "System prompt versions",
+        "tags": [
+          "admin: models"
+        ]
+      },
+      "post": {
+        "description": "A stored version is never edited. This adds the next version and makes\nit the active one. Conversations that have started keep their version.",
+        "operationId": "add_system_prompt_api_v1_admin_system_prompts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemPromptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemPromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add a system prompt version",
+        "tags": [
+          "admin: models"
         ]
       }
     },
@@ -2809,6 +3733,289 @@
         "summary": "Switch role from the account menu",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/chat/conversations": {
+      "get": {
+        "description": "The signed-in user's own live chats that have at least one message,\nnewest first.",
+        "operationId": "list_chats_api_v1_chat_conversations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Your chats",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "description": "Start a live chat. The rotation assigns one model to it. The response\ndoes not say which.",
+        "operationId": "start_chat_api_v1_chat_conversations_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start a chat",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/chat/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "get_chat_api_v1_chat_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One of your chats",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/chat/conversations/{conversation_id}/end": {
+      "post": {
+        "description": "Close the chat. A closed chat takes no further message and enters the\nreview queue. Ending needs no consent, so that a user who withdrew it can\nstill close a chat.",
+        "operationId": "end_chat_api_v1_chat_conversations__conversation_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End a chat",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/chat/conversations/{conversation_id}/messages": {
+      "post": {
+        "description": "An event stream. Each event's data is one JSON object with a `type`:\n\n- `user_turn`: the stored message.\n- `red_flag`: emergency guidance, sent before any text from the model when\n  the red-flag check matched the message.\n- `delta`: the next piece of the answer.\n- `done`: the stored answer. Its text replaces the deltas.\n- `error`: the model call failed. The message and any guidance are kept.",
+        "operationId": "send_message_api_v1_chat_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "properties": {
+                    "data": {
+                      "contentMediaType": "application/json",
+                      "contentSchema": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/ChatEventUserTurn"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ChatEventRedFlag"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ChatEventDelta"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ChatEventDone"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ChatEventError"
+                          }
+                        ],
+                        "title": "Streamitem Send Message Api V1 Chat Conversations  Conversation Id  Messages Post"
+                      },
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send a message and stream the answer",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/consent": {
+      "post": {
+        "description": "Each answer is a new record. To withdraw a permission, send the answer\nagain with that permission set to false.",
+        "operationId": "record_consent_api_v1_consent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record a consent answer",
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/api/v1/consent/current": {
+      "get": {
+        "description": "The current consent text, the user's latest recorded answer, and whether\nthat answer permits chat.",
+        "operationId": "get_consent_api_v1_consent_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Consent text and status",
+        "tags": [
+          "consent"
         ]
       }
     },
