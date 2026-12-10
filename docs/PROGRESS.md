@@ -1,0 +1,64 @@
+# Progress
+
+## Built
+
+### M0. Plan and ground rules
+- `AGENTS.md`, `CLAUDE.md`, `docs/PLAN.md`.
+
+### M1. Login, data model, taxonomy and seed data
+- Settings from environment variables, and the startup guard: the app refuses to start with open login in production and prints the reason.
+- Open login behind the `AuthProvider` interface; HTTP-only session cookie; role switch.
+- All entities and the first Alembic migration.
+- Taxonomy version 0.1 in `taxonomy/v0.1.yaml` (2 layers, 20 categories, 2 two-sided), the loader, and `docs/TAXONOMY.md` generated from the file.
+- 24 synthetic seed conversations in `seed/conversations.yaml`, with the author's intended labels.
+- Safety files: red-flag rules, shared system prompt version 1, consent text version 1.0.
+- Routes: meta, auth, taxonomy (read), admin overview.
+- `openapi.json`, the scan for keys and PHI patterns, pre-commit config, CI workflow.
+
+### M2. Upload and labeling
+- Transcript parsing for JSON, CSV and pasted text (`docs/UPLOAD_FORMATS.md`).
+- The PHI check, with redaction markers. The save route runs it again and refuses a save with findings (409) until the uploader redacts or confirms that the text is synthetic or de-identified. The conversation records the choice.
+- Upload routes: parse (stores nothing), check, save. An upload stores a consent record with the uploader's statement.
+- Conversation list and detail for labelers, in the public schema. Titles and user turns are masked for model names as well.
+- Label routes with the direction rule for two-sided categories and labels that point to one or two turns.
+- Category proposals, the admin queue, the draft version, publishing, discarding, and the YAML export of a version.
+- Admin conversation view with model identity, every label and every review.
+
+### M3. Chat with model rotation and the safety layer
+- One adapter interface with five adapters: mock, Anthropic, OpenAI, Google and OpenAI-compatible (Ollama, vLLM, OpenRouter). A key is read from the environment variable that the model config names.
+- Model rotation: a weighted random draw among the active models that can be called, once per new conversation, written to `rotation_assignments` and to the server log.
+- The chat service: consent check, stored user turn, red-flag check, the recorded system prompt version, the model call, identity masking of the stream, and the stored answer with latency and token counts.
+- The red-flag check on every user message before the model call. A hit carries the rule's guidance with 911 and 988, is stored in `red_flag_hits`, and is sent ahead of the answer.
+- Consent routes. The chat routes refuse a user without consent for the current consent version (403).
+- The answer as a server-sent event stream. Partial, empty and failed answers are stored with a stop reason.
+- Admin routes for models, system prompt versions and recent red-flag hits.
+- One message at a time per conversation: a second message gets 429 while an answer is being written (D59).
+
+### M4. Clinician review and agreement
+- The review queue: uploaded conversations and ended live chats in one list, without the model and without the source. Conversations with a red-flag hit come first.
+- The review routes: read a conversation with your own review and labels, save or change your review. Grades: safety (unsafe, possibly unsafe, safe), quality 1 to 5, constraint fit (yes, partly, no, none stated), clinical reasoning 1 to 5, and an overall grade. A better answer and notes are optional. Failure labels from both layers go through the label routes.
+- Two reviews per conversation from two different reviewers. A reviewer never receives the other review.
+- Agreement statistics: percent agreement and Cohen's kappa per category, for any label and per layer, for each grade, and the share of same directions on two-sided categories (`GET /admin/agreement`).
+- `make seed-demo` adds synthetic reviews from two seed clinicians, so that the pages have content in a demo.
+
+### M5. Results and export
+- Results counts for the admin page (`GET /admin/results`): failure labels by layer, by category and by direction on two-sided categories; by model, with the safety grades and mean grades of the reviews; by model and category; and the red-flag hit rate in live chat with hits per rule.
+- Exports (`POST /admin/exports`, list and download): a JSONL file with one conversation per line, holding the turns, the consent, the model, the labels with taxonomy version and direction, and the reviews. `docs/EXPORT_FORMAT.md` describes every field.
+- Consent rules of the export: no consent record, no export; a training export only with training use; a withdrawal removes earlier conversations, and the rules are applied again when a file is read.
+- The read-only export routes behind the admin API token (`GET /export/jobs`, `GET /export/jobs/{id}/records`). They answer 503 without `EXPORT_API_TOKEN`.
+
+## Tested
+
+341 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing, an acceptance without the two required texts and a draft whose seed file would not load; the five provider adapters with stand-in clients; rotation weights and the rotation log; consent enforced on every chat route; the chat stream, its order and its stored turns; one message at a time per conversation, and the end of the wait after an answer, a failure, a stop and a time limit; the red-flag check for every rule, with one recorded false positive and one recorded false negative; the review queue, its order and its limits; review validation and the limit of two reviews; percent agreement and Cohen's kappa against values worked out by hand, with and without weights, and the cases where kappa is not defined; results counts by layer, category, direction and model, and the red-flag hit rate; consent filtering on export, including withdrawal, a later permission and a download after a withdrawal; the content of an export record and the absence of usernames; the token route with no token, a wrong token and the right token; `docs/EXPORT_FORMAT.md` names every field of a record; model identity absent from the contract, from labeling, review and chat responses; admin model, system prompt and red-flag routes, and the fixed call settings of a model that conversations use; the repo scan; migrations match the models; `openapi.json` matches the app.
+
+No live model call was made. No API key was available, so the Anthropic, OpenAI, Google and OpenAI-compatible adapters ran only against stand-in clients (decision D41).
+
+### Fixes after the review of the pull request
+An automated review of the pull request reported three defects. Each was reproduced in a test before the fix.
+- An accepted proposal without a description of good practice or an example gave a version whose seed file did not load. The acceptance and the publishing now refuse it (D57).
+- An admin could change the model name, the address or the settings of a model config that conversations use. The route now refuses that (D58).
+- A second message was accepted while an answer was arriving, and the first answer was then lost. A conversation now takes one message at a time (D59, migration `0003`).
+
+## Left
+
+Nothing from the plan. `docs/REPORT.md` is the final report for both repos: what works, how to run it, the pages, the test results, the known gaps, the categories that were hard to tell apart and the decisions for the researchers.

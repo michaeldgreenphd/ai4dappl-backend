@@ -1,0 +1,46 @@
+# Consent text, version 1.0.
+#
+# The chat page shows this text before the first message. The backend records
+# which version a user agreed to. To change the text, copy this file to a new
+# version and edit the copy; users are then asked again.
+#
+# Draft. The researchers must check this text against their ethics approval
+# before any real participant sees it.
+
+version: "1.0"
+title: Before you start
+intro: >-
+  This chat is part of a research study of how AI systems answer health questions. It is
+  a research tool, not a clinical service. Please read the points below before you send a
+  message.
+sections:
+  - heading: What is recorded
+    body: >-
+      Every message that you send and every answer that you receive, with the time, and
+      your username. Do not enter a name, a date of birth, an address, a phone number or
+      anything else that could identify you or another person.
+  - heading: Who sees it
+    body: >-
+      The researchers who run the study, and the clinicians who review answers for the
+      study. Reviewers see the conversation. They do not see your username.
+  - heading: How it is used
+    body: >-
+      The conversations are used to study where AI systems give unsafe or poor health
+      advice. Results may be published, and conversations may be shared with other
+      researchers and with AI developers, without your username.
+  - heading: The answers come from AI models
+    body: >-
+      Different conversations are answered by different AI models, and the study does not
+      show you which one. An answer may be wrong. Do not rely on it for a decision about
+      your health. In an emergency, call 911.
+  - heading: Your choices
+    body: >-
+      Taking part is voluntary, and you can stop at any time. You can change the two
+      choices below later. If you withdraw a permission, your earlier conversations are
+      also left out of later exports.
+research_use_statement: >-
+  I agree that my conversations are recorded and used for research as described above.
+  This is required to use the chat.
+training_use_statement: >-
+  I also agree that my conversations may be used to train or improve AI models. This is
+  optional.

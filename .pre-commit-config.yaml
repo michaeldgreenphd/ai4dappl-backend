@@ -1,0 +1,14 @@
+# Install once with: uv run --with pre-commit pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: scan-secrets-phi
+        name: Scan for API keys and PHI patterns
+        entry: python scripts/check_secrets_phi.py
+        language: system
+        pass_filenames: true
+      - id: ruff
+        name: Ruff lint
+        entry: uv run ruff check
+        language: system
+        types: [python]
