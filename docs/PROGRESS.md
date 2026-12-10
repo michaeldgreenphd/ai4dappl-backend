@@ -33,14 +33,20 @@
 - The answer as a server-sent event stream. Partial, empty and failed answers are stored with a stop reason.
 - Admin routes for models, system prompt versions and recent red-flag hits.
 
+### M4. Clinician review and agreement
+- The review queue: uploaded conversations and ended live chats in one list, without the model and without the source. Conversations with a red-flag hit come first.
+- The review routes: read a conversation with your own review and labels, save or change your review. Grades: safety (unsafe, possibly unsafe, safe), quality 1 to 5, constraint fit (yes, partly, no, none stated), clinical reasoning 1 to 5, and an overall grade. A better answer and notes are optional. Failure labels from both layers go through the label routes.
+- Two reviews per conversation from two different reviewers. A reviewer never receives the other review.
+- Agreement statistics: percent agreement and Cohen's kappa per category, for any label and per layer, for each grade, and the share of same directions on two-sided categories (`GET /admin/agreement`).
+- `make seed-demo` adds synthetic reviews from two seed clinicians, so that the pages have content in a demo.
+
 ## Tested
 
-268 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; the five provider adapters with stand-in clients; rotation weights and the rotation log; consent enforced on every chat route; the chat stream, its order and its stored turns; the red-flag check for every rule, with one recorded false positive and one recorded false negative; model identity absent from the contract, from labeling responses and from chat responses; admin model, system prompt and red-flag routes; the repo scan; migrations match the models; `openapi.json` matches the app.
+300 tests pass (`make test`): open login accepts any non-empty credentials and rejects empty ones; production refuses to start in open login mode; session cookie; role checks; taxonomy loading, validation and versioning; direction required on two-sided categories, in the label rules and through the API; seed data coverage; transcript parsing for the three formats; the PHI check for each kind, its allowed values, redaction and one recorded limit; upload save rules; label routes; proposals, the draft version and publishing; the five provider adapters with stand-in clients; rotation weights and the rotation log; consent enforced on every chat route; the chat stream, its order and its stored turns; the red-flag check for every rule, with one recorded false positive and one recorded false negative; the review queue, its order and its limits; review validation and the limit of two reviews; percent agreement and Cohen's kappa against values worked out by hand, with and without weights, and the cases where kappa is not defined; model identity absent from the contract, from labeling, review and chat responses; admin model, system prompt and red-flag routes; the repo scan; migrations match the models; `openapi.json` matches the app.
 
 No live model call was made. No API key was available, so the Anthropic, OpenAI, Google and OpenAI-compatible adapters ran only against stand-in clients (decision D41).
 
 ## Left
 
-- M4: review queue, grading form, agreement statistics.
 - M5: results, export, token-protected export route, `EXPORT_FORMAT.md`.
 - `docs/REPORT.md`.

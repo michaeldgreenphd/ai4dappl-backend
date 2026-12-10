@@ -240,8 +240,33 @@ class ReviewOut(ReviewIn):
 
 class ReviewDetail(Schema):
     conversation: ConversationPublic
+    # The reader's own review and labels. Never another reviewer's.
     review: ReviewOut | None
     labels: list[LabelOut]
+    # False when the conversation already has its reviews and none is the reader's.
+    open_for_review: bool
+
+
+class ReviewQueueItem(Schema):
+    """A conversation in the review queue. It does not say whether the
+    conversation was uploaded or came from live chat."""
+
+    id: int
+    title: str
+    turn_count: int
+    has_red_flag: bool
+    # Whether another reviewer has already reviewed it.
+    has_other_review: bool
+    my_label_count: int
+    # When the reader last saved their review. Null in the waiting list.
+    reviewed_at: datetime | None = None
+
+
+class ReviewQueue(Schema):
+    waiting: list[ReviewQueueItem]
+    waiting_total: int
+    done: list[ReviewQueueItem]
+    reviews_per_conversation: int
 
 
 # --- consent and chat ------------------------------------------------------

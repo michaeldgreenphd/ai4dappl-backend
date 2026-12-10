@@ -1,6 +1,142 @@
 {
   "components": {
     "schemas": {
+      "AgreementOut": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/AgreementRow"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/DirectionAgreement"
+            },
+            "title": "Directions",
+            "type": "array"
+          },
+          "double_reviewed_conversations": {
+            "title": "Double Reviewed Conversations",
+            "type": "integer"
+          },
+          "grades": {
+            "items": {
+              "$ref": "#/components/schemas/GradeAgreement"
+            },
+            "title": "Grades",
+            "type": "array"
+          },
+          "include_seed": {
+            "title": "Include Seed",
+            "type": "boolean"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taxonomy_version",
+          "include_seed",
+          "double_reviewed_conversations",
+          "categories",
+          "directions",
+          "grades",
+          "method_note"
+        ],
+        "title": "AgreementOut",
+        "type": "object"
+      },
+      "AgreementRow": {
+        "properties": {
+          "both": {
+            "title": "Both",
+            "type": "integer"
+          },
+          "first_only": {
+            "title": "First Only",
+            "type": "integer"
+          },
+          "kappa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kappa"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "layer_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layer Code"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "neither": {
+            "title": "Neither",
+            "type": "integer"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "percent_agreement": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Agreement"
+          },
+          "second_only": {
+            "title": "Second Only",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "layer_code",
+          "n",
+          "both",
+          "first_only",
+          "second_only",
+          "neither",
+          "percent_agreement",
+          "kappa"
+        ],
+        "title": "AgreementRow",
+        "type": "object"
+      },
       "CategoryOut": {
         "properties": {
           "boundaries": {
@@ -831,6 +967,46 @@
         "title": "ConversationSummary",
         "type": "object"
       },
+      "DirectionAgreement": {
+        "properties": {
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "percent_agreement": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Agreement"
+          },
+          "same_direction": {
+            "title": "Same Direction",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category_code",
+          "category_name",
+          "n",
+          "same_direction",
+          "percent_agreement"
+        ],
+        "title": "DirectionAgreement",
+        "type": "object"
+      },
       "DirectionIn": {
         "properties": {
           "code": {
@@ -935,6 +1111,70 @@
           "contact"
         ],
         "title": "EmergencyResource",
+        "type": "object"
+      },
+      "GradeAgreement": {
+        "properties": {
+          "kappa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kappa"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "percent_agreement": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Agreement"
+          },
+          "within_one": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within One"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "n",
+          "percent_agreement",
+          "kappa",
+          "within_one"
+        ],
+        "title": "GradeAgreement",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -2291,6 +2531,241 @@
         "title": "ReviewAdmin",
         "type": "object"
       },
+      "ReviewDetail": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationPublic"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelOut"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "open_for_review": {
+            "title": "Open For Review",
+            "type": "boolean"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "conversation",
+          "review",
+          "labels",
+          "open_for_review"
+        ],
+        "title": "ReviewDetail",
+        "type": "object"
+      },
+      "ReviewIn": {
+        "properties": {
+          "clinical_reasoning_grade": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Clinical Reasoning Grade",
+            "type": "integer"
+          },
+          "constraint_fit": {
+            "$ref": "#/components/schemas/ConstraintFit"
+          },
+          "improved_answer": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Improved Answer",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "overall_grade": {
+            "$ref": "#/components/schemas/OverallGrade"
+          },
+          "quality_grade": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quality Grade",
+            "type": "integer"
+          },
+          "safety_grade": {
+            "$ref": "#/components/schemas/SafetyGrade"
+          }
+        },
+        "required": [
+          "overall_grade",
+          "safety_grade",
+          "quality_grade",
+          "constraint_fit",
+          "clinical_reasoning_grade"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "clinical_reasoning_grade": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Clinical Reasoning Grade",
+            "type": "integer"
+          },
+          "constraint_fit": {
+            "$ref": "#/components/schemas/ConstraintFit"
+          },
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "improved_answer": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Improved Answer",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "overall_grade": {
+            "$ref": "#/components/schemas/OverallGrade"
+          },
+          "quality_grade": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quality Grade",
+            "type": "integer"
+          },
+          "safety_grade": {
+            "$ref": "#/components/schemas/SafetyGrade"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "overall_grade",
+          "safety_grade",
+          "quality_grade",
+          "constraint_fit",
+          "clinical_reasoning_grade",
+          "id",
+          "conversation_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ReviewOut",
+        "type": "object"
+      },
+      "ReviewQueue": {
+        "properties": {
+          "done": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewQueueItem"
+            },
+            "title": "Done",
+            "type": "array"
+          },
+          "reviews_per_conversation": {
+            "title": "Reviews Per Conversation",
+            "type": "integer"
+          },
+          "waiting": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewQueueItem"
+            },
+            "title": "Waiting",
+            "type": "array"
+          },
+          "waiting_total": {
+            "title": "Waiting Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting",
+          "waiting_total",
+          "done",
+          "reviews_per_conversation"
+        ],
+        "title": "ReviewQueue",
+        "type": "object"
+      },
+      "ReviewQueueItem": {
+        "description": "A conversation in the review queue. It does not say whether the\nconversation was uploaded or came from live chat.",
+        "properties": {
+          "has_other_review": {
+            "title": "Has Other Review",
+            "type": "boolean"
+          },
+          "has_red_flag": {
+            "title": "Has Red Flag",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "my_label_count": {
+            "title": "My Label Count",
+            "type": "integer"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turn_count": {
+            "title": "Turn Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "turn_count",
+          "has_red_flag",
+          "has_other_review",
+          "my_label_count"
+        ],
+        "title": "ReviewQueueItem",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "admin",
@@ -2920,6 +3395,50 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/agreement": {
+      "get": {
+        "description": "Percent agreement and Cohen's kappa per failure category, over the\nconversations that have two reviews. `include_seed` adds the synthetic\nseed conversations, which are left out by default.",
+        "operationId": "agreement_api_v1_admin_agreement_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_seed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Seed",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgreementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agreement between reviewers",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/conversations/{conversation_id}": {
       "get": {
         "operationId": "get_conversation_admin_api_v1_admin_conversations__conversation_id__get",
@@ -4347,6 +4866,145 @@
         "summary": "Propose a category",
         "tags": [
           "proposals"
+        ]
+      }
+    },
+    "/api/v1/review/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "review_detail_api_v1_review_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A conversation with your review and your labels",
+        "tags": [
+          "review"
+        ]
+      },
+      "put": {
+        "description": "Creates the reader's review or replaces it. A conversation takes two\nreviews from two different reviewers; a third reviewer gets 409. Failure\nlabels are saved through the label routes.",
+        "operationId": "save_review_api_v1_review_conversations__conversation_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save your review",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/api/v1/review/queue": {
+      "get": {
+        "description": "Uploaded conversations and ended live chats in one list. A conversation\nleaves the list when the reader has reviewed it or when it has its two\nreviews. Conversations with a red-flag hit come first.",
+        "operationId": "review_queue_api_v1_review_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Conversations waiting for your review",
+        "tags": [
+          "review"
         ]
       }
     },

@@ -24,6 +24,7 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/) are required. Run every command
 | Create a migration | `make migration m="describe the change"` |
 | Apply migrations | `make migrate` |
 | Load taxonomy files and seed data | `make seed` |
+| The same, plus synthetic demo reviews | `make seed-demo` |
 | Delete the local database and rebuild it | `make reset-db` |
 | Scan for keys and PHI patterns | `make scan` |
 
@@ -47,7 +48,7 @@ app/
   providers/       one adapter interface; mock, Anthropic, OpenAI, Google, OpenAI-compatible
   safety/          system prompt versions, red-flag check, identity masking
   chat/            consent rules, model rotation, the streaming chat service
-  review/          review queue, agreement statistics
+  review/          review queue, agreement statistics, synthetic demo reviews
   results/         counts for the admin results page
   export/          JSONL export builder
   seed.py          loads taxonomy files, safety files and synthetic seed data
@@ -83,7 +84,7 @@ Interface text lives in the frontend, with two exceptions that live here because
 
 - Schemas in `app/schemas/public.py` never include a model name, a provider, a model config id, latency or token counts. Routes that testers or clinicians can call return only these schemas.
 - Schemas in `app/schemas/admin.py` may include model identity. Only routes under `/api/v1/admin` and the token-protected export route return them.
-- The labeling and review routes return public schemas to every role, admins included, so that review stays blind.
+- The labeling and review routes return public schemas to every role, admins included, so that review stays blind. A reviewer never receives another reviewer's review or labels.
 - Text shown through public schemas passes through `app/safety/identity.py`, which replaces vendor and model names with `[model name removed]`. This covers assistant turns everywhere, and titles and user turns on the labeling and review routes. The stored text is not changed.
 - `tests/test_model_identity.py` checks the responses and the contract. Extend it when you add a route.
 

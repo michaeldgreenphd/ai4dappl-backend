@@ -126,3 +126,18 @@ The chat page and the consent text tell the tester not to enter identifying deta
 
 **D41. The live adapters are tested with stand-in clients, not with live calls.**
 The tests bind the arguments that each adapter sends against the signature of the installed SDK, and they feed the adapter the SDK's own event types. No key was available and no live call was made. Limit: an error in how a provider interprets a valid request would not show up in these tests. The first live call is a step for the researchers.
+
+**D42. The review queue is one list, ordered by need, and it does not say where a conversation came from.**
+Uploaded conversations and ended live chats are in the same list. Conversations with a red-flag hit come first, then conversations that already have one review, then the oldest. The queue items carry no source field. Reason: the brief asks for a mixed queue, and a reviewer who knows that a conversation was uploaded as a bad example may grade it differently. Limit: the conversation list for labeling still shows the source, so a reviewer can look it up (`docs/REPORT.md`, decisions for the researchers).
+
+**D43. A conversation takes two reviews from two different reviewers.**
+`REVIEWS_PER_CONVERSATION` sets the number (default 2). A reviewer can change their own review at any time. A third reviewer gets 409. A reviewer never receives another reviewer's review or labels. Limit: the count is checked without a lock, so two reviewers who save in the same instant can both be accepted as the second review. The agreement statistics use the first two reviews by time.
+
+**D44. A reviewer's failure labels are ordinary labels, and a saved review closes the reviewer's labeling.**
+The grading form adds labels through the label routes, with the same direction rule. For the agreement statistics, a reviewer who saved a review without a label for a category counts as not having applied it. Reason: without this rule, "found no failure" and "has not labeled yet" could not be told apart. The grading form says so next to the save button.
+
+**D45. Agreement statistics: what is compared and how.**
+The first and the second reviewer of each conversation count as rater 1 and rater 2 (open question 5 in `docs/PLAN.md`). For each category the table counts conversations where both, one or neither reviewer applied it, and gives percent agreement and Cohen's kappa. Three summary rows come first: any failure label, any label in layer A, any label in layer B. Kappa is null with a stated reason when no conversation has two reviews or when both raters gave the same answer in every conversation. For safety, quality, clinical reasoning and the overall grade, kappa uses linear weights, because the grades are ordered. For constraint fit it uses no weights, because "none stated" is not a point on the scale. Labels are matched by category code, also across taxonomy versions. Limit: when a new version changes the definition of a category and keeps its code, old and new labels are counted together. Seed conversations are left out unless `include_seed=true`.
+
+**D46. `make seed-demo` adds synthetic reviews from two seed clinicians.**
+The first demo reviewer repeats the labels that the seed author intended on 20 seed conversations. The second reviews 16 of them with fixed deviations: a missed label, a neighboring category, the other direction, a lower severity, a shifted grade. Every demo review carries the note "Synthetic demo review. Not a clinician's judgment." Reason: the review queue, the agreement table and the results page need content before real reviewers have worked. The reviews sit on seed conversations only, which exports and admin figures leave out by default.

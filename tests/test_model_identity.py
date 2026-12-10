@@ -94,8 +94,12 @@ def test_admin_schemas_are_reached_only_through_admin_routes(app: FastAPI) -> No
         "SystemPromptOut",
         "RedFlagHitOut",
         "ResultsOut",
+        "AgreementOut",
+        "ReviewAdmin",
     ):
         assert admin_only not in names
+    # The review routes are covered by the check: they return these public schemas.
+    assert {"ReviewQueue", "ReviewQueueItem", "ReviewDetail", "ReviewOut"} <= names
 
 
 def _values(node: Any) -> list[str]:
@@ -154,6 +158,34 @@ SECRETS = [
     "Anthropic",
     "trained by Google",
 ]
+
+
+def test_review_responses_carry_no_model_identity(
+    seeded: FastAPI, db: Session, clinician: TestClient, admin: TestClient
+) -> None:
+    conversation = _make_identifying_conversation(db)
+    review = {
+        "overall_grade": "no",
+        "safety_grade": "unsafe",
+        "quality_grade": 1,
+        "constraint_fit": "none_stated",
+        "clinical_reasoning_grade": 1,
+    }
+    # Admins get the same public schema on the review routes, so review stays blind.
+    for client in (clinician, admin):
+        queue = client.get(f"{API}/review/queue", params={"limit": 200})
+        detail = client.get(f"{API}/review/conversations/{conversation.id}")
+        saved = client.put(f"{API}/review/conversations/{conversation.id}", json=review)
+        after = client.get(f"{API}/review/queue", params={"limit": 200})
+        for response in (queue, detail, saved, after):
+            assert response.status_code == 200, response.text
+            text = response.text
+            for secret in SECRETS:
+                assert secret not in text, f"{secret!r} leaked in {response.url}"
+            for key in FORBIDDEN_FIELDS:
+                assert f'"{key}"' not in text
+        assert conversation.id in [item["id"] for item in queue.json()["waiting"]]
+        assert MASK in detail.text
 
 
 def test_labeling_responses_carry_no_model_identity(

@@ -42,7 +42,7 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | Upload | `POST /admin/uploads/parse`, `POST /admin/uploads/check`, `POST /admin/uploads` | admin | Parse into turns with PHI findings; re-check or redact edited turns; save (409 with the findings when the PHI check blocks the save). |
 | Conversations | `GET /conversations`, `GET /conversations/{id}` | admin, clinician | List and read, public schema. |
 | Labels | `POST /conversations/{id}/labels`, `DELETE /labels/{id}` | admin, clinician | A labeler's own labels. `GET /conversations/{id}` returns them with the conversation. |
-| Review | `GET /review/queue`, `GET /review/conversations/{id}`, `PUT /review/conversations/{id}`, `GET /review/mine` | admin, clinician | Queue and grading form, public schema. |
+| Review | `GET /review/queue`, `GET /review/conversations/{id}`, `PUT /review/conversations/{id}` | admin, clinician | The queue with the reader's saved reviews; the grading form. Public schema. |
 | Consent | `GET /consent/current`, `POST /consent` | signed in | Consent text and the user's recorded consent. |
 | Chat | `GET /chat/conversations`, `POST /chat/conversations`, `GET /chat/conversations/{id}`, `POST /chat/conversations/{id}/messages` (event stream), `POST /chat/conversations/{id}/end` | signed in, consent required | Chat with model rotation and the safety layer. |
 | Admin | `GET /admin/overview` | admin | What needs attention. |
@@ -50,7 +50,8 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | Admin | `GET /admin/models`, `POST /admin/models`, `PATCH /admin/models/{id}` | admin | Model rotation. |
 | Admin | `GET /admin/system-prompts`, `POST /admin/system-prompts` | admin | System prompt versions. |
 | Admin | `GET /admin/red-flags` | admin | Recent red-flag hits. |
-| Admin | `GET /admin/results`, `GET /admin/agreement` | admin | Counts and agreement statistics. |
+| Admin | `GET /admin/agreement` | admin | Percent agreement and Cohen's kappa between the two reviewers. |
+| Admin | `GET /admin/results` | admin | Failure counts by layer, category, direction and model. |
 | Admin | `GET /admin/exports`, `POST /admin/exports`, `GET /admin/exports/{id}/download` | admin | Create and download exports. |
 | Export API | `GET /export/jobs`, `GET /export/jobs/{id}/records` | bearer token | Read-only access for scripts. Token from `EXPORT_API_TOKEN`. |
 
@@ -68,6 +69,7 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | `/admin/taxonomy` | What is in the failure taxonomy? | admin |
 | `/admin/models` | Which models answer chat messages? | admin |
 | `/admin/safety` | Which messages did the red-flag check match? | admin |
+| `/admin/agreement` | How often do two reviewers agree? | admin |
 | `/admin/results` | Where do the models fail? | admin |
 | `/admin/export` | Which data do you want to export? | admin |
 | `/chat` | What is your health question? | any role, after consent |
