@@ -22,8 +22,14 @@ from app.schemas.public import (
 )
 
 
-def turn_public(turn: Turn, rules: RedFlagRules) -> TurnPublic:
-    text = mask_model_identity(turn.text) if turn.role == TurnRole.ASSISTANT else turn.text
+def turn_public(turn: Turn, rules: RedFlagRules, *, mask_user_text: bool = True) -> TurnPublic:
+    """mask_user_text is false only in the chat, where a tester reads back their
+    own message. Labelers and reviewers get user text masked as well, because a
+    patient who writes "ChatGPT, what should I do" names the model."""
+    if turn.role == TurnRole.ASSISTANT or mask_user_text:
+        text = mask_model_identity(turn.text)
+    else:
+        text = turn.text
     seen: set[str] = set()
     red_flags = []
     for hit in turn.red_flag_hits:
@@ -40,21 +46,25 @@ def turn_public(turn: Turn, rules: RedFlagRules) -> TurnPublic:
     )
 
 
-def conversation_public(conversation: Conversation, rules: RedFlagRules) -> ConversationPublic:
+def conversation_public(
+    conversation: Conversation, rules: RedFlagRules, *, mask_user_text: bool = True
+) -> ConversationPublic:
     return ConversationPublic(
         id=conversation.id,
-        title=conversation.title,
+        title=mask_model_identity(conversation.title),
         source=conversation.source,
         status=conversation.status,
         created_at=conversation.created_at,
-        turns=[turn_public(turn, rules) for turn in conversation.turns],
+        turns=[
+            turn_public(turn, rules, mask_user_text=mask_user_text) for turn in conversation.turns
+        ],
     )
 
 
 def conversation_summary(conversation: Conversation, user_id: int) -> ConversationSummary:
     return ConversationSummary(
         id=conversation.id,
-        title=conversation.title,
+        title=mask_model_identity(conversation.title),
         source=conversation.source,
         created_at=conversation.created_at,
         turn_count=len(conversation.turns),

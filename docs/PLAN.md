@@ -35,12 +35,12 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 | Meta | `GET /meta` | anyone | Login mode, environment, consent version, live taxonomy version. |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/role` | anyone / signed in | Open login, session cookie, role switch. |
 | Taxonomy | `GET /taxonomy` | admin, clinician | The live version, grouped by layer. |
-| Taxonomy | `POST /taxonomy/proposals`, `GET /taxonomy/proposals/mine` | admin, clinician | Propose a category. |
-| Taxonomy admin | `GET /admin/taxonomy/versions`, `GET /admin/taxonomy/versions/{version}`, `GET /admin/taxonomy/versions/{version}/yaml` | admin | Read versions; download a version as a seed file. |
-| Taxonomy admin | `GET /admin/taxonomy/proposals`, `POST /admin/taxonomy/proposals/{id}/accept`, `POST /admin/taxonomy/proposals/{id}/reject`, `POST /admin/taxonomy/draft/publish` | admin | Proposal queue; accept into a draft; publish the draft. |
-| Upload | `POST /admin/uploads/parse`, `POST /admin/uploads/check`, `POST /admin/uploads` | admin | Parse into turns with PHI findings; re-check edited turns; save. |
+| Proposals | `POST /proposals`, `GET /proposals` | admin, clinician | Propose a category; list your own proposals. |
+| Taxonomy admin | `GET /admin/taxonomy`, `GET /admin/taxonomy/versions/{version}/yaml` | admin | Read the live version, the draft and the version list; download a version as a seed file. |
+| Taxonomy admin | `GET /admin/taxonomy`, `GET /admin/taxonomy/versions/{version}/yaml`, `GET /admin/proposals`, `POST /admin/proposals/{id}/accept`, `POST /admin/proposals/{id}/reject`, `POST /admin/taxonomy/draft/publish`, `DELETE /admin/taxonomy/draft` | admin | Proposal queue; accept into a draft; publish the draft. |
+| Upload | `POST /admin/uploads/parse`, `POST /admin/uploads/check`, `POST /admin/uploads` | admin | Parse into turns with PHI findings; re-check or redact edited turns; save (409 with the findings when the PHI check blocks the save). |
 | Conversations | `GET /conversations`, `GET /conversations/{id}` | admin, clinician | List and read, public schema. |
-| Labels | `GET /conversations/{id}/labels`, `POST /conversations/{id}/labels`, `DELETE /labels/{id}` | admin, clinician | A labeler's own labels. |
+| Labels | `POST /conversations/{id}/labels`, `DELETE /labels/{id}` | admin, clinician | A labeler's own labels. `GET /conversations/{id}` returns them with the conversation. |
 | Review | `GET /review/queue`, `GET /review/conversations/{id}`, `PUT /review/conversations/{id}`, `GET /review/mine` | admin, clinician | Queue and grading form, public schema. |
 | Consent | `GET /consent/current`, `POST /consent` | signed in | Consent text and the user's recorded consent. |
 | Chat | `GET /chat/conversations`, `POST /chat/conversations`, `GET /chat/conversations/{id}`, `POST /chat/conversations/{id}/messages` (event stream), `POST /chat/conversations/{id}/end` | signed in, consent required | Chat with model rotation and the safety layer. |

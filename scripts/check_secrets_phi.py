@@ -37,7 +37,9 @@ PHI_PATTERNS = {
     "Date of birth": re.compile(
         r"(?i)\b(?:DOB|date of birth|born on)\s*[:\-]?\s*\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}"
     ),
-    "Phone number": re.compile(r"(?<![\d\-])\(?\b[2-9]\d{2}\)?[\s.\-]\d{3}[\s.\-]\d{4}\b(?![\d\-])"),
+    "Phone number": re.compile(
+        r"(?<![\d\-])\(?\b[2-9]\d{2}\)?[\s.\-]\d{3}[\s.\-]\d{4}\b(?![\d\-])"
+    ),
     "Email address": re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"),
 }
 

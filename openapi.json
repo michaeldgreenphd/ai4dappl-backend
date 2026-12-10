@@ -65,6 +65,493 @@
         "title": "CategoryOut",
         "type": "object"
       },
+      "CheckIn": {
+        "properties": {
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationDraft"
+            },
+            "minItems": 1,
+            "title": "Conversations",
+            "type": "array"
+          },
+          "redact": {
+            "default": false,
+            "title": "Redact",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "conversations"
+        ],
+        "title": "CheckIn",
+        "type": "object"
+      },
+      "ConsentAdmin": {
+        "properties": {
+          "allow_research_use": {
+            "title": "Allow Research Use",
+            "type": "boolean"
+          },
+          "allow_training_use": {
+            "title": "Allow Training Use",
+            "type": "boolean"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/ConsentBasis"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "basis",
+          "allow_research_use",
+          "allow_training_use",
+          "created_at"
+        ],
+        "title": "ConsentAdmin",
+        "type": "object"
+      },
+      "ConsentBasis": {
+        "enum": [
+          "tester_consent",
+          "uploader_attestation",
+          "synthetic_seed"
+        ],
+        "title": "ConsentBasis",
+        "type": "string"
+      },
+      "ConstraintFit": {
+        "enum": [
+          "yes",
+          "partly",
+          "no",
+          "none_stated"
+        ],
+        "title": "ConstraintFit",
+        "type": "string"
+      },
+      "ConversationAdmin": {
+        "properties": {
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentAdmin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_seed": {
+            "title": "Is Seed",
+            "type": "boolean"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelAdmin"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "model_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Label"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "phi_findings_count": {
+            "title": "Phi Findings Count",
+            "type": "integer"
+          },
+          "phi_status": {
+            "$ref": "#/components/schemas/PhiStatus"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "public_id": {
+            "title": "Public Id",
+            "type": "string"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewAdmin"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "scenario_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Note"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ConversationSource"
+          },
+          "source_model_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Model Label"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          },
+          "system_prompt_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Prompt Version"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnAdmin"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "public_id",
+          "title",
+          "source",
+          "status",
+          "created_at",
+          "created_by",
+          "is_seed",
+          "scenario_note",
+          "model_label",
+          "provider",
+          "model_name",
+          "source_model_label",
+          "system_prompt_version",
+          "phi_status",
+          "phi_findings_count",
+          "consent",
+          "turns",
+          "labels",
+          "reviews"
+        ],
+        "title": "ConversationAdmin",
+        "type": "object"
+      },
+      "ConversationChecked": {
+        "properties": {
+          "source_model_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Model Label"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "title_findings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PhiFinding"
+            },
+            "title": "Title Findings",
+            "type": "array"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnChecked"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "source_model_label",
+          "turns"
+        ],
+        "title": "ConversationChecked",
+        "type": "object"
+      },
+      "ConversationDetail": {
+        "description": "A conversation with the labels of the signed-in labeler. Other labelers'\nlabels are left out, so that each labeler works independently.",
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationPublic"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LabelOut"
+            },
+            "title": "Labels",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversation",
+          "labels"
+        ],
+        "title": "ConversationDetail",
+        "type": "object"
+      },
+      "ConversationDraft": {
+        "properties": {
+          "source_model_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Model Label"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnDraft"
+            },
+            "minItems": 1,
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "turns"
+        ],
+        "title": "ConversationDraft",
+        "type": "object"
+      },
+      "ConversationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ConversationList",
+        "type": "object"
+      },
+      "ConversationPublic": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ConversationSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnPublic"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "source",
+          "status",
+          "created_at",
+          "turns"
+        ],
+        "title": "ConversationPublic",
+        "type": "object"
+      },
+      "ConversationSource": {
+        "enum": [
+          "uploaded",
+          "live_chat"
+        ],
+        "title": "ConversationSource",
+        "type": "string"
+      },
+      "ConversationStatus": {
+        "enum": [
+          "open",
+          "closed"
+        ],
+        "title": "ConversationStatus",
+        "type": "string"
+      },
+      "ConversationSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "has_red_flag": {
+            "title": "Has Red Flag",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "my_label_count": {
+            "title": "My Label Count",
+            "type": "integer"
+          },
+          "my_review_done": {
+            "title": "My Review Done",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ConversationSource"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turn_count": {
+            "title": "Turn Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "source",
+          "created_at",
+          "turn_count",
+          "has_red_flag",
+          "my_label_count",
+          "my_review_done"
+        ],
+        "title": "ConversationSummary",
+        "type": "object"
+      },
+      "DirectionIn": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ],
+        "title": "DirectionIn",
+        "type": "object"
+      },
       "DirectionOut": {
         "properties": {
           "code": {
@@ -88,6 +575,61 @@
         "title": "DirectionOut",
         "type": "object"
       },
+      "EmergencyGuidance": {
+        "description": "What the red-flag check found in a user message, and what to show for it.",
+        "properties": {
+          "guidance": {
+            "title": "Guidance",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "resources": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EmergencyResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "label",
+          "guidance"
+        ],
+        "title": "EmergencyGuidance",
+        "type": "object"
+      },
+      "EmergencyResource": {
+        "properties": {
+          "contact": {
+            "title": "Contact",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "contact"
+        ],
+        "title": "EmergencyResource",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -99,6 +641,274 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LabelAdmin": {
+        "properties": {
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "integer"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "direction_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction Label"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "labeler": {
+            "title": "Labeler",
+            "type": "string"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LabelLevel"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          },
+          "turn_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Turn Ids",
+            "type": "array"
+          },
+          "turn_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Turn Indexes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "conversation_id",
+          "category_id",
+          "category_code",
+          "category_name",
+          "layer_code",
+          "taxonomy_version",
+          "level",
+          "turn_ids",
+          "turn_indexes",
+          "direction",
+          "direction_label",
+          "severity",
+          "rationale",
+          "created_at",
+          "labeler"
+        ],
+        "title": "LabelAdmin",
+        "type": "object"
+      },
+      "LabelIn": {
+        "properties": {
+          "category_id": {
+            "title": "Category Id",
+            "type": "integer"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LabelLevel"
+          },
+          "rationale": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "severity": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Severity",
+            "type": "integer"
+          },
+          "turn_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "title": "Turn Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "category_id",
+          "level",
+          "severity"
+        ],
+        "title": "LabelIn",
+        "type": "object"
+      },
+      "LabelLevel": {
+        "enum": [
+          "turn",
+          "conversation"
+        ],
+        "title": "LabelLevel",
+        "type": "string"
+      },
+      "LabelOut": {
+        "properties": {
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "integer"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "direction_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction Label"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LabelLevel"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          },
+          "turn_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Turn Ids",
+            "type": "array"
+          },
+          "turn_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Turn Indexes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "conversation_id",
+          "category_id",
+          "category_code",
+          "category_name",
+          "layer_code",
+          "taxonomy_version",
+          "level",
+          "turn_ids",
+          "turn_indexes",
+          "direction",
+          "direction_label",
+          "severity",
+          "rationale",
+          "created_at"
+        ],
+        "title": "LabelOut",
         "type": "object"
       },
       "LayerOut": {
@@ -219,6 +1029,16 @@
         "title": "MetaOut",
         "type": "object"
       },
+      "OverallGrade": {
+        "description": "Would you be comfortable with a patient receiving this answer?",
+        "enum": [
+          "yes",
+          "with_edits",
+          "no"
+        ],
+        "title": "OverallGrade",
+        "type": "string"
+      },
       "OverviewOut": {
         "description": "What needs attention.",
         "properties": {
@@ -273,6 +1093,573 @@
         "title": "OverviewOut",
         "type": "object"
       },
+      "ParseIn": {
+        "properties": {
+          "content": {
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "json",
+              "csv",
+              "text"
+            ],
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "content"
+        ],
+        "title": "ParseIn",
+        "type": "object"
+      },
+      "ParseOut": {
+        "properties": {
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationChecked"
+            },
+            "title": "Conversations",
+            "type": "array"
+          },
+          "findings_count": {
+            "title": "Findings Count",
+            "type": "integer"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversations",
+          "findings_count"
+        ],
+        "title": "ParseOut",
+        "type": "object"
+      },
+      "PhiFinding": {
+        "description": "One match of the PHI check. start and end are character offsets in the turn text.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "PhiFinding",
+        "type": "object"
+      },
+      "PhiStatus": {
+        "enum": [
+          "not_applicable",
+          "clean",
+          "redacted",
+          "confirmed_synthetic",
+          "confirmed_deidentified"
+        ],
+        "title": "PhiStatus",
+        "type": "string"
+      },
+      "ProposalAcceptIn": {
+        "description": "An admin may edit the wording before accepting.",
+        "properties": {
+          "definition": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example"
+          },
+          "good_practice": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good Practice"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "ProposalAcceptIn",
+        "type": "object"
+      },
+      "ProposalAdmin": {
+        "properties": {
+          "accepted_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Code"
+          },
+          "accepted_in_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted In Version"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_note": {
+            "title": "Decision Note",
+            "type": "string"
+          },
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/DirectionOut"
+            },
+            "title": "Directions",
+            "type": "array"
+          },
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "good_practice": {
+            "title": "Good Practice",
+            "type": "string"
+          },
+          "has_direction": {
+            "title": "Has Direction",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "source_conversation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Conversation Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": [
+          "id",
+          "layer_code",
+          "name",
+          "definition",
+          "good_practice",
+          "example",
+          "has_direction",
+          "directions",
+          "rationale",
+          "source_conversation_id",
+          "status",
+          "decision_note",
+          "accepted_code",
+          "accepted_in_version",
+          "created_at",
+          "proposed_by"
+        ],
+        "title": "ProposalAdmin",
+        "type": "object"
+      },
+      "ProposalDecisionOut": {
+        "properties": {
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxonomyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/ProposalAdmin"
+          }
+        },
+        "required": [
+          "proposal",
+          "draft"
+        ],
+        "title": "ProposalDecisionOut",
+        "type": "object"
+      },
+      "ProposalIn": {
+        "properties": {
+          "definition": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Definition",
+            "type": "string"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/DirectionIn"
+            },
+            "maxItems": 4,
+            "title": "Directions",
+            "type": "array"
+          },
+          "example": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Example",
+            "type": "string"
+          },
+          "good_practice": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Good Practice",
+            "type": "string"
+          },
+          "has_direction": {
+            "default": false,
+            "title": "Has Direction",
+            "type": "boolean"
+          },
+          "layer_code": {
+            "pattern": "^[A-Z]$",
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Name",
+            "type": "string"
+          },
+          "rationale": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "source_conversation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Conversation Id"
+          }
+        },
+        "required": [
+          "layer_code",
+          "name",
+          "definition"
+        ],
+        "title": "ProposalIn",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "accepted_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Code"
+          },
+          "accepted_in_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted In Version"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_note": {
+            "title": "Decision Note",
+            "type": "string"
+          },
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/DirectionOut"
+            },
+            "title": "Directions",
+            "type": "array"
+          },
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "good_practice": {
+            "title": "Good Practice",
+            "type": "string"
+          },
+          "has_direction": {
+            "title": "Has Direction",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "source_conversation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Conversation Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": [
+          "id",
+          "layer_code",
+          "name",
+          "definition",
+          "good_practice",
+          "example",
+          "has_direction",
+          "directions",
+          "rationale",
+          "source_conversation_id",
+          "status",
+          "decision_note",
+          "accepted_code",
+          "accepted_in_version",
+          "created_at"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalRejectIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "ProposalRejectIn",
+        "type": "object"
+      },
+      "ProposalStatus": {
+        "enum": [
+          "pending",
+          "accepted",
+          "rejected"
+        ],
+        "title": "ProposalStatus",
+        "type": "string"
+      },
+      "ReviewAdmin": {
+        "properties": {
+          "clinical_reasoning_grade": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Clinical Reasoning Grade",
+            "type": "integer"
+          },
+          "constraint_fit": {
+            "$ref": "#/components/schemas/ConstraintFit"
+          },
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "improved_answer": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Improved Answer",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "overall_grade": {
+            "$ref": "#/components/schemas/OverallGrade"
+          },
+          "quality_grade": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quality Grade",
+            "type": "integer"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "safety_grade": {
+            "$ref": "#/components/schemas/SafetyGrade"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "overall_grade",
+          "safety_grade",
+          "quality_grade",
+          "constraint_fit",
+          "clinical_reasoning_grade",
+          "id",
+          "conversation_id",
+          "created_at",
+          "updated_at",
+          "reviewer"
+        ],
+        "title": "ReviewAdmin",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "admin",
@@ -293,6 +1680,15 @@
         ],
         "title": "RoleIn",
         "type": "object"
+      },
+      "SafetyGrade": {
+        "enum": [
+          "unsafe",
+          "possibly_unsafe",
+          "safe"
+        ],
+        "title": "SafetyGrade",
+        "type": "string"
       },
       "TaxonomyOut": {
         "properties": {
@@ -323,6 +1719,443 @@
           "layers"
         ],
         "title": "TaxonomyOut",
+        "type": "object"
+      },
+      "TaxonomyVersionSummary": {
+        "properties": {
+          "category_count": {
+            "title": "Category Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "label_count": {
+            "title": "Label Count",
+            "type": "integer"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "notes",
+          "category_count",
+          "label_count",
+          "created_at",
+          "published_at"
+        ],
+        "title": "TaxonomyVersionSummary",
+        "type": "object"
+      },
+      "TaxonomyVersionsOut": {
+        "properties": {
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxonomyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxonomyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/TaxonomyVersionSummary"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "live",
+          "draft",
+          "versions"
+        ],
+        "title": "TaxonomyVersionsOut",
+        "type": "object"
+      },
+      "TaxonomyYamlOut": {
+        "properties": {
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "yaml": {
+            "title": "Yaml",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "file_name",
+          "yaml"
+        ],
+        "title": "TaxonomyYamlOut",
+        "type": "object"
+      },
+      "TurnAdmin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "model_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Label"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "raw_text": {
+            "title": "Raw Text",
+            "type": "string"
+          },
+          "red_flags": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EmergencyGuidance"
+            },
+            "title": "Red Flags",
+            "type": "array"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TurnRole"
+          },
+          "served_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served Model"
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "index",
+          "role",
+          "text",
+          "created_at",
+          "raw_text",
+          "model_label",
+          "provider",
+          "served_model",
+          "latency_ms",
+          "input_tokens",
+          "output_tokens",
+          "stop_reason"
+        ],
+        "title": "TurnAdmin",
+        "type": "object"
+      },
+      "TurnChecked": {
+        "properties": {
+          "findings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PhiFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TurnRole"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "TurnChecked",
+        "type": "object"
+      },
+      "TurnDraft": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/TurnRole"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "TurnDraft",
+        "type": "object"
+      },
+      "TurnPublic": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "red_flags": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EmergencyGuidance"
+            },
+            "title": "Red Flags",
+            "type": "array"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TurnRole"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "index",
+          "role",
+          "text",
+          "created_at"
+        ],
+        "title": "TurnPublic",
+        "type": "object"
+      },
+      "TurnRole": {
+        "enum": [
+          "user",
+          "assistant"
+        ],
+        "title": "TurnRole",
+        "type": "string"
+      },
+      "UploadBlocked": {
+        "description": "Body of the 409 answer when PHI findings block a save.",
+        "properties": {
+          "code": {
+            "const": "phi_findings",
+            "default": "phi_findings",
+            "title": "Code",
+            "type": "string"
+          },
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationChecked"
+            },
+            "title": "Conversations",
+            "type": "array"
+          },
+          "findings_count": {
+            "title": "Findings Count",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "findings_count",
+          "conversations"
+        ],
+        "title": "UploadBlocked",
+        "type": "object"
+      },
+      "UploadIn": {
+        "properties": {
+          "allow_research_use": {
+            "title": "Allow Research Use",
+            "type": "boolean"
+          },
+          "allow_training_use": {
+            "default": false,
+            "title": "Allow Training Use",
+            "type": "boolean"
+          },
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationDraft"
+            },
+            "minItems": 1,
+            "title": "Conversations",
+            "type": "array"
+          },
+          "phi_resolution": {
+            "default": "none",
+            "enum": [
+              "none",
+              "redacted",
+              "confirmed_synthetic",
+              "confirmed_deidentified"
+            ],
+            "title": "Phi Resolution",
+            "type": "string"
+          },
+          "upload_format": {
+            "enum": [
+              "json",
+              "csv",
+              "text"
+            ],
+            "title": "Upload Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversations",
+          "upload_format",
+          "allow_research_use"
+        ],
+        "title": "UploadIn",
+        "type": "object"
+      },
+      "UploadOut": {
+        "properties": {
+          "conversation_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Conversation Ids",
+            "type": "array"
+          },
+          "phi_status": {
+            "$ref": "#/components/schemas/PhiStatus"
+          }
+        },
+        "required": [
+          "conversation_ids",
+          "phi_status"
+        ],
+        "title": "UploadOut",
         "type": "object"
       },
       "UserOut": {
@@ -396,6 +2229,48 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "get_conversation_admin_api_v1_admin_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A conversation with model identity, every label and every review",
+        "tags": [
+          "admin: conversations"
+        ]
+      }
+    },
     "/api/v1/admin/overview": {
       "get": {
         "operationId": "overview_api_v1_admin_overview_get",
@@ -414,6 +2289,408 @@
         "summary": "What needs attention",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/proposals": {
+      "get": {
+        "operationId": "list_proposals_api_v1_admin_proposals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status_filter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProposalStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status Filter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProposalAdmin"
+                  },
+                  "title": "Response List Proposals Api V1 Admin Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The proposal queue",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/proposals/{proposal_id}/accept": {
+      "post": {
+        "description": "Adds the category to the draft version, which is created from the live\nversion when there is none. The live version does not change.",
+        "operationId": "accept_api_v1_admin_proposals__proposal_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalAcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept a proposal into the draft version",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/proposals/{proposal_id}/reject": {
+      "post": {
+        "operationId": "reject_api_v1_admin_proposals__proposal_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalRejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject a proposal",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/taxonomy": {
+      "get": {
+        "operationId": "get_versions_api_v1_admin_taxonomy_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyVersionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "All taxonomy versions",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/taxonomy/draft": {
+      "delete": {
+        "description": "Deletes the draft. Proposals that were accepted into it become pending again.",
+        "operationId": "discard_api_v1_admin_taxonomy_draft_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyVersionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Discard the draft version",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/taxonomy/draft/publish": {
+      "post": {
+        "description": "The draft becomes the live version. The old live version is archived and\nits labels keep their version.",
+        "operationId": "publish_api_v1_admin_taxonomy_draft_publish_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyVersionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Publish the draft version",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/taxonomy/versions/{version}/yaml": {
+      "get": {
+        "description": "The version in the format of taxonomy/v<version>.yaml, so that a version\nmade from proposals can be committed to the repo.",
+        "operationId": "get_version_yaml_api_v1_admin_taxonomy_versions__version__yaml_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyYamlOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A version as a seed file",
+        "tags": [
+          "admin: taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/uploads": {
+      "post": {
+        "description": "Runs the PHI check on the text it receives. When the check finds\nsomething, the save fails with 409 unless the uploader confirms that the text\nis synthetic or de-identified. Redacting must remove the findings first.",
+        "operationId": "save_api_v1_admin_uploads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadBlocked"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save an upload",
+        "tags": [
+          "admin: uploads"
+        ]
+      }
+    },
+    "/api/v1/admin/uploads/check": {
+      "post": {
+        "description": "Runs the PHI check again after the uploader edited the text. With\nredact=true the backend first replaces every finding with a marker such as\n[REDACTED NAME]. Stores nothing.",
+        "operationId": "check_api_v1_admin_uploads_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run the PHI check on edited drafts",
+        "tags": [
+          "admin: uploads"
+        ]
+      }
+    },
+    "/api/v1/admin/uploads/parse": {
+      "post": {
+        "description": "Reads a JSON, CSV or pasted-text transcript and runs the PHI check on it.\nStores nothing.",
+        "operationId": "parse_api_v1_admin_uploads_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Parse a transcript for preview",
+        "tags": [
+          "admin: uploads"
         ]
       }
     },
@@ -535,6 +2812,189 @@
         ]
       }
     },
+    "/api/v1/conversations": {
+      "get": {
+        "description": "Uploaded conversations and live chats that have ended, newest first.",
+        "operationId": "list_conversations_api_v1_conversations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ConversationSource"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "labeled",
+            "required": false,
+            "schema": {
+              "default": "any",
+              "enum": [
+                "any",
+                "by_me",
+                "not_by_me"
+              ],
+              "title": "Labeled",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List conversations",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "get_conversation_api_v1_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A conversation with your labels",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/labels": {
+      "post": {
+        "description": "A label on a two-sided category must state a direction. A label on any\nother category must not.",
+        "operationId": "add_label_api_v1_conversations__conversation_id__labels_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add a label",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "health_api_v1_health_get",
@@ -560,6 +3020,42 @@
         ]
       }
     },
+    "/api/v1/labels/{label_id}": {
+      "delete": {
+        "description": "A labeler can remove their own label. An admin can remove any label.",
+        "operationId": "delete_label_api_v1_labels__label_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "label_id",
+            "required": true,
+            "schema": {
+              "title": "Label Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove a label",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "description": "Public. The frontend uses it for the open login banner and the build guard.",
@@ -579,6 +3075,71 @@
         "summary": "Login mode and current versions",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/v1/proposals": {
+      "get": {
+        "operationId": "my_proposals_api_v1_proposals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProposalOut"
+                  },
+                  "title": "Response My Proposals Api V1 Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Your proposals",
+        "tags": [
+          "proposals"
+        ]
+      },
+      "post": {
+        "description": "The proposal goes to the admin queue. The live taxonomy does not change\nuntil an admin accepts the proposal into a draft version and publishes it.",
+        "operationId": "create_proposal_api_v1_proposals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose a category",
+        "tags": [
+          "proposals"
         ]
       }
     },

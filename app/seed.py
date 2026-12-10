@@ -20,20 +20,19 @@ from app.enums import (
     PhiStatus,
     Provider,
     Role,
-    TurnRole,
 )
 from app.labels import create_label
 from app.models import (
     Consent,
     Conversation,
     ModelConfig,
-    RedFlagHit,
     SystemPrompt,
     TaxonomyCategory,
     TaxonomyVersion,
     Turn,
     User,
 )
+from app.safety.hits import record_red_flag_hits
 from app.safety.red_flags import RedFlagRules, load_rules
 from app.taxonomy.loader import load_taxonomy_dir
 
@@ -110,24 +109,6 @@ def seed_models(db: Session) -> int:
         db.add(ModelConfig(**spec))
     db.flush()
     return len(DEFAULT_MODELS)
-
-
-def record_red_flag_hits(db: Session, turn: Turn, rules: RedFlagRules) -> int:
-    """Run the red-flag check on a user turn and store one row per rule that fired."""
-    if turn.role != TurnRole.USER:
-        return 0
-    matches = rules.check(turn.text)
-    for match in matches:
-        db.add(
-            RedFlagHit(
-                conversation_id=turn.conversation_id,
-                turn_id=turn.id,
-                rule_id=match.rule.id,
-                rules_version=rules.version,
-                matched_text=match.matched_text,
-            )
-        )
-    return len(matches)
 
 
 def seed_conversations(db: Session, path: Path, rules: RedFlagRules) -> int:

@@ -44,8 +44,12 @@ def overview(db: DbSession, settings: AppSettings, _admin: AdminUser) -> Overvie
         awaiting_second_review=(
             count(ready, review_count == 1) if settings.reviews_per_conversation > 1 else 0
         ),
+        # Seed conversations are left out: the seed set has a control conversation
+        # that has no labels on purpose.
         unlabeled_uploads=count(
-            Conversation.source == ConversationSource.UPLOADED, label_count == 0
+            Conversation.source == ConversationSource.UPLOADED,
+            Conversation.is_seed.is_(False),
+            label_count == 0,
         ),
         red_flag_conversations_unreviewed=count(ready, hit_count > 0, review_count == 0),
         red_flag_hits_last_7_days=db.scalar(

@@ -104,6 +104,11 @@ class ConversationSummary(Schema):
     my_review_done: bool
 
 
+class ConversationList(Schema):
+    items: list[ConversationSummary]
+    total: int
+
+
 # --- taxonomy --------------------------------------------------------------
 
 
@@ -167,6 +172,14 @@ class LabelOut(Schema):
     severity: int
     rationale: str
     created_at: datetime
+
+
+class ConversationDetail(Schema):
+    """A conversation with the labels of the signed-in labeler. Other labelers'
+    labels are left out, so that each labeler works independently."""
+
+    conversation: ConversationPublic
+    labels: list[LabelOut]
 
 
 class DirectionIn(Schema):

@@ -54,3 +54,36 @@ Reason: a hit on an uploaded user message is a useful signal for a missed red fl
 
 **D17. Timestamps are stored in UTC and are always timezone-aware in Python.**
 Reason: SQLite drops the timezone; a small column type adds it back so that the same code runs on Postgres.
+
+**D18. Labelers and reviewers also get titles and user turns masked for model names.**
+This extends D8. An uploaded chat often names the product in the patient's own words ("ChatGPT, what should I do") or in its title. The labeling and review routes mask those too. The chat route does not mask the tester's own message, because the tester wrote it. Limit: the same fixed name list.
+
+**D19. A save that the PHI check blocks answers 409 with the findings.**
+The body is `UploadBlocked`: a message, the number of findings and the checked text. Reason: 422 is FastAPI's code for a malformed request and has its own body shape. A separate code gives the frontend one typed body for this case.
+
+**D20. The PHI check also flags full dates, not only dates of birth.**
+A full date (day, month and year) is reported as "Full date". Reason: the HIPAA Safe Harbor list covers every date that relates to a person, except the year alone. The brief lists dates of birth; this is stricter. Cost: more findings on text that is not PHI, such as "I started the tablets on March 3, 2024". The uploader can redact the date or confirm that the text is synthetic or de-identified.
+
+**D21. The phone numbers of the emergency guidance are not PHI findings.**
+The PHI check skips a phone number only when it equals a contact in the red-flag rules file (today: Poison Control). Reason: many answers quote that number, and a finding on each would train uploaders to click through. Any other number, toll-free or not, is still a finding.
+
+**D22. The name check uses cues and a short list of given names.**
+A name is found after a title (Dr., Mrs.), after a cue ("my name is", "my daughter"), at the end of a sign-off, or when one of about 200 common given names is followed by a capitalized word. Limit: the check misses names without a cue, names in lowercase and most names from outside the list. A clean result does not show that a text is de-identified. `docs/REPORT.md` lists this under known gaps.
+
+**D23. An upload stores a consent record with the basis `uploader_attestation`.**
+The uploader must confirm research use; the save is refused otherwise. Training use is a separate choice. Reason: every conversation needs a consent record, and an upload has no tester to ask. Whether the uploader's statement is sufficient is a question for the researchers' ethics review (open question 7 in `docs/PLAN.md`).
+
+**D24. An upload without a title gets the start of its first user turn as title, at save time.**
+The preview leaves the title empty. Reason: a title that is derived before the PHI check would repeat an identifier from the first message and double the findings.
+
+**D25. Each labeler sees only their own labels.**
+`GET /conversations/{id}` returns the labels of the signed-in labeler. Reason: two labelers should judge independently, and the seed author's intended labels would otherwise give the answer away. Admins see every label, with the labeler's name, at `GET /admin/conversations/{id}`.
+
+**D26. An accepted proposal goes into a draft version; publishing is a separate step.**
+The first acceptance copies the live version into a draft with the next version number. Later acceptances add to the same draft. Publishing makes the draft live and archives the old version; discarding the draft returns its proposals to the queue. Labels keep the version of the category they used. A category from a proposal gets the next free code in its layer and a general severity scale, which the researchers can replace in the next version.
+
+**D27. A version that was made from proposals can be exported as a seed file.**
+`GET /admin/taxonomy/versions/{version}/yaml` returns the version in the format of `taxonomy/v<version>.yaml`. The backend does not write into the repo at run time. Reason: the repo should hold every version as a file, and the researchers decide when to commit one.
+
+**D28. The overview does not count seed conversations as uploads without labels.**
+Reason: the seed set has a control conversation with no labels on purpose, which would otherwise stay on the list of things that need attention.

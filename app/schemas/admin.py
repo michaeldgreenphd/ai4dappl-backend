@@ -128,11 +128,27 @@ class ProposalRejectIn(Schema):
     note: str = Field(default="", max_length=2000)
 
 
+class ProposalDecisionOut(Schema):
+    proposal: ProposalAdmin
+    # The draft version that now holds the category. Null after a rejection.
+    draft: TaxonomyOut | None
+
+
+class TaxonomyYamlOut(Schema):
+    version: str
+    file_name: str
+    yaml: str
+
+
 # --- uploads ---------------------------------------------------------------
 
 
 class PhiFinding(Schema):
+    """One match of the PHI check. start and end are character offsets in the turn text."""
+
     kind: str
+    # The kind in plain words, for example "Phone number".
+    label: str
     start: int
     end: int
     text: str
@@ -154,7 +170,10 @@ class ConversationDraft(Schema):
 
 
 class ConversationChecked(Schema):
+    # Empty when the upload gave no title. The save then uses the start of the
+    # first user turn.
     title: str
+    title_findings: list[PhiFinding] = []
     source_model_label: str | None
     turns: list[TurnChecked]
 
@@ -195,7 +214,7 @@ class UploadOut(Schema):
 
 
 class UploadBlocked(Schema):
-    """Body of the 422 answer when PHI findings block a save."""
+    """Body of the 409 answer when PHI findings block a save."""
 
     code: Literal["phi_findings"] = "phi_findings"
     message: str

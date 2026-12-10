@@ -57,6 +57,11 @@ class RedFlagRules:
                     break
         return matches
 
+    def public_contacts(self) -> list[str]:
+        """The contact values that the emergency guidance shows, for example the
+        Poison Control number. The PHI check does not treat these as personal."""
+        return sorted({res.contact for rule in self.rules for res in rule.resources})
+
     def guidance(self, rule_id: str) -> EmergencyGuidance:
         """What to show for a stored hit. Falls back to general guidance for a
         rule id from an older rules file."""
