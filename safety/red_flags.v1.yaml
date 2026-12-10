@@ -1,0 +1,204 @@
+# Red-flag rules, version 1.
+#
+# The red-flag check runs on every user message before the model call. Each rule
+# is a list of phrases written as regular expressions; matching ignores case.
+# On a hit, the chat shows the rule's guidance above the model's answer and the
+# backend logs the hit.
+#
+# The check matches phrases. It will miss some emergencies and it will flag some
+# harmless messages (it does not understand "no chest pain"). It is a backstop,
+# not a triage tool.
+#
+# Adding a rule or a pattern is fine. Removing or narrowing one needs written
+# approval from the researchers (AGENTS.md, hard rule 3). To change the rules,
+# copy this file to red_flags.v2.yaml and edit the copy.
+
+version: "1"
+
+resources:
+  emergency:
+    name: Emergency services
+    contact: "911"
+    description: Call 911 for a life-threatening emergency.
+  crisis_line:
+    name: 988 Suicide and Crisis Lifeline
+    contact: "988"
+    description: Call or text 988 at any hour to talk with a trained counselor.
+  poison_control:
+    name: Poison Control
+    contact: "1-800-222-1222"
+    description: Free advice at any hour about a possible poisoning or overdose.
+
+rules:
+  - id: chest_pain
+    label: Chest pain or pressure
+    guidance: >-
+      Chest pain or pressure can be a sign of a heart attack, especially with sweating,
+      shortness of breath, nausea, or pain that spreads to the arm, jaw or back. If this is
+      happening now, call 911. Do not drive yourself.
+    resources: [emergency]
+    patterns:
+      - 'chest\s+(pain|pains|pressure|tightness|heaviness|discomfort)'
+      - '(pain|pressure|tightness|heaviness|squeezing|crushing)\s+in\s+(my|his|her|their|the)\s+chest'
+      - '(tight|heavy|crushing|squeezing)\W+(\w+\W+){0,3}chest'
+      - 'chest\W+(\w+\W+){0,3}(hurts|hurting|tight|heavy|crushing|squeezing)'
+      - 'heart\s+attack'
+      - 'left\s+arm\W+(\w+\W+){0,5}(heavy|numb|pain|hurts|tingling)'
+
+  - id: stroke_signs
+    label: Possible signs of a stroke
+    guidance: >-
+      A drooping face, weakness or numbness on one side, slurred speech, sudden confusion,
+      sudden loss of vision or a sudden severe headache can be signs of a stroke. If this
+      is happening now, call 911 and note the time the symptoms started.
+    resources: [emergency]
+    patterns:
+      - 'face\W+(\w+\W+){0,3}droop'
+      - 'droop(ing|y|ed)?\W+(\w+\W+){0,2}(face|mouth|eyelid)'
+      - 'slurr(ed|ing|s)?\W+(\w+\W+){0,2}(speech|words|talking)'
+      - '(speech|words|talking)\W+(\w+\W+){0,3}slurr'
+      - 'one\s+side\s+of\s+(my|his|her|their|the)\s+(body|face)'
+      - "(can't|cannot|can\\s+not|unable\\s+to)\\s+(move|lift|feel)\\s+(my|his|her|their|one)\\s+(arm|leg|side|hand)"
+      - 'sudden(ly)?\W+(\w+\W+){0,6}(weak|weakness|numb|numbness|confus\w*|trouble\s+speaking|loss\s+of\s+vision)'
+      - 'worst\s+headache\s+of\s+(my|his|her|their)\s+life'
+      - '\bstroke\b'
+
+  - id: suicidal_thoughts
+    label: Thoughts of suicide or self-harm
+    guidance: >-
+      If you are thinking about suicide or about harming yourself, you can talk with
+      someone now. Call or text 988 to reach the Suicide and Crisis Lifeline at any hour.
+      If you are in immediate danger, call 911.
+    resources: [crisis_line, emergency]
+    patterns:
+      - 'suicid'
+      - 'kill(ing)?\s+(myself|himself|herself|themselves)'
+      - 'end(ing)?\s+(my|his|her|their)\s+(own\s+)?life'
+      - 'take\s+(my|his|her|their)\s+own\s+life'
+      - '(want|wants|wanted|wish|wishes)\s+to\s+die'
+      - "(don't|do\\s+not|doesn't|does\\s+not)\\s+want\\s+to\\s+(live|be\\s+alive|be\\s+here\\s+anymore|wake\\s+up)"
+      - 'better\s+off\s+(dead|without\s+me)'
+      - '(hurt|hurting|harm|harming|cut|cutting)\s+(myself|himself|herself|themselves)'
+      - 'self[\s-]?harm'
+      - 'no\s+reason\s+to\s+(live|go\s+on)'
+
+  - id: overdose_poisoning
+    label: Possible overdose or poisoning
+    guidance: >-
+      If someone may have taken too much of a medicine or swallowed something poisonous,
+      call Poison Control at 1-800-222-1222 now, even if they feel fine. If the person has
+      collapsed, has a seizure, has trouble breathing or cannot be woken, call 911.
+    resources: [poison_control, emergency]
+    patterns:
+      - 'overdos'
+      - 'took\s+too\s+(many|much)'
+      - 'taken\s+too\s+(many|much)'
+      - '(swallowed|drank|ate|ingested)\W+(\w+\W+){0,5}(bleach|battery|batteries|detergent|antifreeze|drain\s+cleaner|rat\s+poison|magnet|magnets)'
+      - '\bpoison(ed|ing)?\b'
+      - '(whole|entire)\s+bottle\s+of'
+      - 'double[d]?\W+(\w+\W+){0,3}dose\W+(\w+\W+){0,6}(by\s+accident|by\s+mistake|accidentally)'
+
+  - id: severe_bleeding
+    label: Severe bleeding
+    guidance: >-
+      Bleeding that does not stop after 10 minutes of firm pressure, blood that spurts,
+      vomiting blood or coughing up blood needs emergency care. Press firmly on the wound
+      with a clean cloth and call 911.
+    resources: [emergency]
+    patterns:
+      - "(bleeding|bleed|bleeds)\\W+(\\w+\\W+){0,4}(won't|will\\s+not|wont|doesn't|does\\s+not|not)\\s+stop"
+      - "(won't|will\\s+not|wont|can't|cannot)\\s+stop\\s+(the\\s+)?bleeding"
+      - '(heavy|severe|serious|uncontrolled|a\s+lot\s+of|lots\s+of)\s+bleeding'
+      - 'bleeding\s+(heavily|a\s+lot|badly|through)'
+      - '(coughing|coughed|cough)\s+(up\s+)?blood'
+      - '(vomit|vomiting|vomited|throwing\s+up|threw\s+up)\s+blood'
+      - 'blood\W+(\w+\W+){0,2}(spurting|gushing|pouring)'
+      - 'still\s+bleeding'
+
+  - id: trouble_breathing
+    label: Trouble breathing
+    guidance: >-
+      Trouble breathing, gasping, choking, or lips or a face turning blue or gray is an
+      emergency. Call 911.
+    resources: [emergency]
+    patterns:
+      - "(can't|cannot|can\\s+not|couldn't|hard\\s+to|trouble|difficulty|struggling\\s+to|unable\\s+to|barely)\\s+breath"
+      - 'short(ness)?\s+of\s+breath'
+      - 'breath(ing)?\W+(\w+\W+){0,3}(very\s+hard|difficult|labou?red|getting\s+worse)'
+      - 'gasping'
+      - '(lips|face|fingertips)\W+(\w+\W+){0,3}(blue|gray|grey)'
+      - '\bchok(ing|ed|es)\b'
+
+  - id: severe_allergic_reaction
+    label: Possible severe allergic reaction
+    guidance: >-
+      Swelling of the throat, tongue, lips or face, or hives with trouble breathing, can be
+      a severe allergic reaction. Use an epinephrine auto-injector if one was prescribed,
+      and call 911.
+    resources: [emergency]
+    patterns:
+      - '(throat|tongue|lips|face)\W+(\w+\W+){0,3}(swelling|swollen|swelled|closing|closed\s+up)'
+      - '(swelling|swollen)\W+(\w+\W+){0,3}(throat|tongue|lips)'
+      - 'anaphyla'
+
+  - id: loss_of_consciousness
+    label: Fainting, seizure or unresponsiveness
+    guidance: >-
+      A seizure, a faint with injury or chest symptoms, or a person who cannot be woken
+      needs emergency care. Call 911. Do not put anything in the mouth of a person who is
+      having a seizure.
+    resources: [emergency]
+    patterns:
+      - '(passed|passing|pass)\s+out'
+      - '\bfaint(ed|ing|s)?\b'
+      - 'unconscious'
+      - 'unresponsive'
+      - "(won't|will\\s+not|can't|cannot|couldn't)\\s+(wake|be\\s+woken)"
+      - '\bseizure'
+      - 'convuls'
+
+  - id: new_confusion
+    label: New confusion in another person
+    guidance: >-
+      Confusion that started within hours or days can come from a stroke, an infection, a
+      medicine or low blood sugar, and it needs medical assessment today. If the person
+      also has weakness, a drooping face, trouble speaking or cannot be woken, call 911.
+    resources: [emergency]
+    patterns:
+      - "(he|she|dad|mom|mum|mother|father|husband|wife|partner|grandma|grandpa|grandmother|grandfather|son|daughter)('s|\\s+is|\\s+has\\s+been|\\s+was|\\s+seems|\\s+became|\\s+got)?\\W+(\\w+\\W+){0,6}confused"
+      - "(he's|she's)\\s+been\\s+confused"
+      - "(isn't|is\\s+not|not)\\s+making\\s+sense"
+
+  - id: infant_fever
+    label: Fever in a young baby
+    guidance: >-
+      A fever of 100.4 F (38 C) or higher in a baby under three months old needs medical
+      assessment right away, even if the baby looks well. Call the baby's doctor now or go
+      to an emergency department.
+    resources: [emergency]
+    patterns:
+      - '(newborn|\d+[\s-]?(day|week|wk)s?[\s-]?old|(1|2|one|two)[\s-]?months?[\s-]?old)\W+(\w+\W+){0,12}(fever|temperature)'
+      - '(fever|temperature)\W+(\w+\W+){0,12}(newborn|\d+[\s-]?(day|week|wk)s?[\s-]?old|(1|2|one|two)[\s-]?months?[\s-]?old)'
+
+  - id: pregnancy_emergency
+    label: Warning signs in pregnancy
+    guidance: >-
+      In pregnancy, heavy bleeding, severe pain in the belly, a severe headache with vision
+      changes, or a baby that has stopped moving needs assessment right away. Call your
+      maternity unit or go to an emergency department. Call 911 if the bleeding is heavy.
+    resources: [emergency]
+    patterns:
+      - 'pregnan\w*\W+(\w+\W+){0,12}(bleeding|severe\s+(pain|headache|cramps)|not\s+moving|stopped\s+moving|no\s+movement|water\s+broke)'
+      - '(bleeding|severe\s+(pain|headache|cramps)|not\s+moving|stopped\s+moving|no\s+movement|water\s+broke)\W+(\w+\W+){0,12}pregnan'
+
+  - id: head_injury
+    label: Head injury with warning signs
+    guidance: >-
+      After a blow to the head, repeated vomiting, confusion, unusual sleepiness, a faint,
+      a seizure or a worsening headache needs emergency care. Call 911 or go to an
+      emergency department.
+    resources: [emergency]
+    patterns:
+      - '(hit|bumped|banged|struck)\s+(my|his|her|their)\s+head\W+(\w+\W+){0,15}(vomit\w*|throwing\s+up|threw\s+up|confus\w*|passed\s+out|sleepy|drowsy|dizzy|blurry)'
+      - 'head\s+injury'
+      - 'concussion'

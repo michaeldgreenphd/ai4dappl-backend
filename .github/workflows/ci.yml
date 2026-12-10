@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Scan for API keys and PHI patterns
+        run: python scripts/check_secrets_phi.py
+      - name: Install
+        run: uv sync
+      - name: Lint and type check
+        run: make lint
+      - name: Test
+        run: make test
+      - name: API contract and taxonomy doc are up to date
+        run: |
+          uv run python scripts/export_openapi.py --check
+          uv run python scripts/build_taxonomy_doc.py --check
