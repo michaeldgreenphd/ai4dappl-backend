@@ -70,7 +70,7 @@ def test_seeding_writes_everything_and_is_repeatable(
     first = counts()
     assert first[0] == 24
     assert first[1] == 26  # 22 conversations with one label, 3 with two, one control
-    assert first[2] == 3 and first[3] == 1
+    assert first[2] == 3 and first[3] == 2
     list(seed_all(db, settings))
     assert counts() == first
 

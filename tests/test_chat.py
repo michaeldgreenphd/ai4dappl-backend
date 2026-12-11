@@ -203,21 +203,21 @@ def test_the_model_gets_the_recorded_system_prompt_version_and_the_history(
     old_chat = start_chat(chatter)
     send(chatter, old_chat, "My knee hurts.")
     with seeded.state.session_factory() as db:
-        version_1 = db.scalar(select(SystemPrompt).where(SystemPrompt.version == 1))
-        assert version_1 is not None
-    assert adapter.requests[0].system == version_1.text
+        seeded_version = db.scalar(select(SystemPrompt).where(SystemPrompt.is_active))
+        assert seeded_version is not None and seeded_version.version == 2
+    assert adapter.requests[0].system == seeded_version.text
     assert "experienced nurse or physician" in adapter.requests[0].system
 
-    new_text = "Version two of the shared system prompt, written for this test only."
+    new_text = "Version three of the shared system prompt, written for this test only."
     response = admin.post(f"{API}/admin/system-prompts", json={"text": new_text, "note": "test"})
     assert response.status_code == 201, response.text
-    assert response.json()["version"] == 2
+    assert response.json()["version"] == 3
 
-    # A conversation that has started keeps its version. A new one gets version 2.
+    # A conversation that has started keeps its version. A new one gets version 3.
     send(chatter, old_chat, "Two days.")
     new_chat = start_chat(chatter)
     send(chatter, new_chat, "My ear hurts.")
-    assert adapter.requests[1].system == version_1.text
+    assert adapter.requests[1].system == seeded_version.text
     assert adapter.requests[2].system == new_text
     assert [(m.role, m.text) for m in adapter.requests[1].messages] == [
         ("user", "My knee hurts."),
@@ -231,12 +231,47 @@ def test_the_model_gets_the_recorded_system_prompt_version_and_the_history(
             for c in db.scalars(select(Conversation))
             if c.system_prompt
         }
-        assert stored[old_chat] == 1
-        assert stored[new_chat] == 2
-        # Version 1 is unchanged and no longer active.
+        assert stored[old_chat] == 2
+        assert stored[new_chat] == 3
+        # Version 2 is unchanged and no longer active.
         rows = db.scalars(select(SystemPrompt).order_by(SystemPrompt.version)).all()
-        assert [(row.version, row.is_active) for row in rows] == [(1, False), (2, True)]
-        assert rows[0].text == version_1.text
+        assert [(row.version, row.is_active) for row in rows] == [
+            (1, False),
+            (2, False),
+            (3, True),
+        ]
+        assert rows[1].text == seeded_version.text
+
+
+def test_the_tester_reads_the_assistants_name_in_every_part_of_the_answer(
+    seeded: FastAPI, settings: Settings, chatter: TestClient
+) -> None:
+    """A model that is asked who it is answers with its name in this study.
+    The tester reads that name while the answer arrives, in the completed
+    answer and when the conversation is read again. A model name in the same
+    answer is still replaced."""
+    conversation_id = start_chat(chatter)
+    use_adapter(
+        seeded,
+        settings,
+        ScriptedAdapter(
+            [
+                TextDelta("I am Ad"),
+                TextDelta("da, the AI assistant of Real Answer AI, not Chat"),
+                TextDelta("GPT. Rest the knee."),
+                Finished(stop_reason="end_turn"),
+            ]
+        ),
+    )
+    events = send(chatter, conversation_id, "Hi Adda, who are you?")
+    expected = f"I am Adda, the AI assistant of Real Answer AI, not {MASK}. Rest the knee."
+    streamed = "".join(event["text"] for event in events if event["type"] == "delta")
+    assert streamed == expected
+    assert events[-1]["type"] == "done"
+    assert events[-1]["turn"]["text"] == expected
+    assert events[0]["turn"]["text"] == "Hi Adda, who are you?"
+    read_again = chatter.get(f"{API}/chat/conversations/{conversation_id}").json()
+    assert [turn["text"] for turn in read_again["turns"]] == ["Hi Adda, who are you?", expected]
 
 
 def test_a_model_that_names_itself_is_masked_in_the_stream(

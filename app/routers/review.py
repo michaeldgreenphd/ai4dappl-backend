@@ -17,7 +17,7 @@ from app.models import Conversation, Review
 from app.review.queue import queue_order, waiting_for
 from app.routers.conversations import get_ready_conversation
 from app.safety.deps import Rules
-from app.safety.identity import mask_model_identity
+from app.safety.identity import mask_for_blind_reading
 from app.schemas.public import ReviewDetail, ReviewIn, ReviewOut, ReviewQueue, ReviewQueueItem
 from app.serializers import conversation_public, label_out, review_out
 
@@ -33,7 +33,7 @@ def _item(conversation: Conversation, user_id: int) -> ReviewQueueItem:
     mine = next((r for r in conversation.reviews if r.reviewer_id == user_id), None)
     return ReviewQueueItem(
         id=conversation.id,
-        title=mask_model_identity(conversation.title),
+        title=mask_for_blind_reading(conversation.title),
         turn_count=len(conversation.turns),
         has_red_flag=bool(conversation.red_flag_hits),
         has_other_review=any(r.reviewer_id != user_id for r in conversation.reviews),

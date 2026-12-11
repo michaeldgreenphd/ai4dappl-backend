@@ -5,12 +5,21 @@ Anthropic"). The public schemas pass assistant text through mask_model_identity,
 which replaces such names. The stored text is not changed, so admins and exports
 still have the original.
 
+Labelers and reviewers get one more replacement, mask_for_blind_reading. In the
+live chat every model answers under the name of this platform's assistant
+(app/branding.py). That name, or the name of the platform, in a conversation
+would tell a reviewer that the conversation is a live chat and not an upload.
+The review does not show the source of a conversation, so both names are
+replaced like a model name. A tester who reads their own chat keeps them.
+
 Limits: the list of names is fixed and will go out of date, and a model can
 reveal itself in other ways (style, a knowledge cutoff). Masking can also hide
-an ordinary word that is spelled like a model name.
+an ordinary word that is spelled like a model name or like the assistant's name.
 """
 
 import re
+
+from app.branding import ASSISTANT_NAME, PRODUCT_NAME
 
 MASK = "[model name removed]"
 
@@ -67,6 +76,28 @@ def _replace(match: re.Match[str]) -> str:
 
 def mask_model_identity(text: str) -> str:
     return _PATTERN.sub(_replace, text)
+
+
+# The names of this platform and of its assistant. The assistant's name and
+# the full product name match in any letter case. The product name without its
+# last word matches only as it is written, with capitals, because "a real
+# answer" is an ordinary phrase in a patient's message.
+_PRODUCT_WORDS = [re.escape(word) for word in PRODUCT_NAME.split()]
+_OWN_NAMES = re.compile(
+    r"(?<![\w-])(?:(?i:"
+    + re.escape(ASSISTANT_NAME)
+    + "|"
+    + r"\s+".join(_PRODUCT_WORDS)
+    + ")|"
+    + r"\s+".join(_PRODUCT_WORDS[:-1])
+    + r")(?![\w-])"
+)
+
+
+def mask_for_blind_reading(text: str) -> str:
+    """Text for a labeler or a reviewer: no model identity, and no name that
+    tells a live chat of this platform apart from an uploaded conversation."""
+    return _OWN_NAMES.sub(MASK, mask_model_identity(text))
 
 
 class StreamMasker:

@@ -5,6 +5,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
 from app.auth.deps import AdminUser, AppSettings, DbSession
+from app.branding import FILE_NAME_PREFIX
 from app.config import Settings
 from app.enums import ExportKind
 from app.export.jobs import job_file, job_out, read_records, run_export
@@ -39,7 +40,9 @@ def records_response(db: DbSession, settings: Settings, job_id: int) -> Streamin
         read_records(db, path, ExportKind(job.kind)),
         media_type=JSONL_MEDIA_TYPE,
         headers={
-            "Content-Disposition": f'attachment; filename="afp-{job.kind}-export-{job.id}.jsonl"'
+            "Content-Disposition": (
+                f'attachment; filename="{FILE_NAME_PREFIX}-{job.kind}-export-{job.id}.jsonl"'
+            )
         },
     )
 

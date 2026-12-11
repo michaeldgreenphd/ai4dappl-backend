@@ -1,6 +1,8 @@
-# Report: the AI for People prototype
+# Report: the Real Answer AI prototype
 
 Written on 10 December 2026, at the end of milestone M5. This report covers both repos: `ai4dappl-backend` (this repo) and `ai4dappl` (the frontend).
+
+The product was called AI for People when this report was written. The researchers renamed it to Real Answer AI on 11 December 2026 and named its chat assistant Adda (decisions D60 to D62). The name is updated in this report, and the rest of the report still describes the state of 10 December.
 
 ## 1. Summary
 
@@ -76,7 +78,7 @@ Each heading is the question that the page answers.
 
 | Path | Heading | Who | What the page does |
 |---|---|---|---|
-| `/login` | AI for People | anyone | One sentence on the product, username, password, one button and the role picker. |
+| `/login` | Real Answer AI | anyone | One sentence on the product, username, password, one button and the role picker. |
 | `/admin` | What needs attention? | Admin | Counts that link to the work: conversations waiting for a review, red-flag hits without a review, uploads without labels, proposals waiting for a decision. |
 | `/admin/upload` | Which conversations do you want to add? | Admin | Three steps: give the transcript, check the parsed preview, resolve the PHI check and save. |
 | `/conversations` | Which conversations need labels? | Admin, Clinician | The list with two filters (labeled by you or not; source). |
@@ -100,7 +102,7 @@ Every command below was run on 10 December 2026 on the final code of each repo.
 
 | Repo | Check | Result |
 |---|---|---|
-| Backend | `make test` (pytest) | 341 tests passed, 0 failed, 0 skipped |
+| Backend | `make test` (pytest) | 350 tests passed, 0 failed, 0 skipped |
 | Backend | `make lint` (ruff, format check, mypy on 73 source files) | passed |
 | Backend | `make scan` (keys and PHI patterns) | no findings |
 | Frontend | `npm test` (Vitest, 7 files) | 65 tests passed, 0 failed, 0 skipped |

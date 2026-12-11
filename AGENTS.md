@@ -4,7 +4,7 @@ Read this file and `docs/PROGRESS.md` before you change anything. This file is w
 
 ## 1. What this is
 
-AI for People is a research platform for studying how AI chatbots answer health questions. Two researchers use it to collect conversations, label them against a failure taxonomy, have clinicians grade them without knowing which model wrote them, and export the results as datasets. It is a research tool, not a clinical service.
+Real Answer AI is a research platform for studying how AI chatbots answer health questions. Its chat assistant is called Adda: in the live chat every model answers under that name. Two researchers use the platform to collect conversations, label them against a failure taxonomy, have clinicians grade them without knowing which model wrote them, and export the results as datasets. It is a research tool, not a clinical service.
 
 This repo (`ai4dappl-backend`) owns the data model, login, the taxonomy, the model provider adapters, the safety layer, the PHI check, the agreement statistics, the exports and the API contract (`openapi.json`). The frontend repo (`ai4dappl`) owns every page and the interface text, and it talks to this backend only through a client generated from `openapi.json`.
 
@@ -38,6 +38,7 @@ FastAPI serves a JSON API under `/api/v1`. SQLAlchemy 2 maps the entities. SQLit
 app/
   main.py          app factory, startup guard for open login in production
   config.py        settings read from environment variables
+  branding.py      the product name (Real Answer AI) and the assistant's name (Adda)
   db.py            engine, session, declarative base
   models.py        every database entity
   schemas/         Pydantic models: public.py (no model identity), admin.py
@@ -86,6 +87,8 @@ Interface text lives in the frontend, with two exceptions that live here because
 - Schemas in `app/schemas/admin.py` may include model identity. Only routes under `/api/v1/admin` and the token-protected export route return them.
 - The labeling and review routes return public schemas to every role, admins included, so that review stays blind. A reviewer never receives another reviewer's review or labels.
 - Text shown through public schemas passes through `app/safety/identity.py`, which replaces vendor and model names with `[model name removed]`. This covers assistant turns everywhere, and titles and user turns on the labeling and review routes. The stored text is not changed.
+- In the live chat every model answers as Adda (`app/branding.py`), whichever model wrote the answer. The newest system prompt gives the model that name. Never tie the name to one model.
+- Labelers and reviewers also get the names Adda and Real Answer AI replaced (`mask_for_blind_reading`). Either name would tell them that a conversation is a live chat, and the review does not show the source. A tester's own chat keeps both names.
 - `tests/test_model_identity.py` checks the responses and the contract. Extend it when you add a route.
 
 ### Login
@@ -130,6 +133,7 @@ The safety layer is the code that every chat message passes through before a mod
 - A conversation takes one message at a time. `accept_message` marks the conversation as waiting for an answer, and a second message gets 429 until the answer is stored, fails or is stopped. Do not store a user turn or call a model around this wait.
 - `app/providers/registry.py` builds the adapter for a model config. A key is read from the environment variable that the config names. A model that cannot be called is never drawn.
 - The shared system prompt is stored in the database and versioned. Never edit a stored version; add a new one. Each conversation records the version it used.
+- The system prompt tells the model that its name is Adda, that it is an AI assistant and not a clinician, and that it does not say which model answers. A new version keeps these three points. A new seed file becomes the active version only in a database that has no active version. Elsewhere an admin saves the new text as a version on the Safety page.
 - The red-flag check runs on every user message before the model call. It does not depend on the model and it runs even when the model call fails.
 - On a hit, the response carries the emergency guidance ahead of the model's answer: the matched rule's text, its own resource (for example Poison Control), and 911 and 988 with every hit. The model's answer is still shown.
 - Every hit is written to `red_flag_hits` with the rule id and the rule file version.
@@ -164,7 +168,7 @@ These rules apply to code comments, docs, error messages, commits and PRs.
 - Avoid three or more nouns in a row. Spell out the relation between them.
 - Keep "that" and "which" where they help the reader parse the sentence.
 - Do not give objects verbs of people ("the model thinks", "the data says"). Name the actor or state the relation.
-- Define a term once and keep using the same term. The terms in this repo: open login, safety layer, red-flag check, PHI check, two-sided category, direction, live version, labeler, reviewer.
+- Define a term once and keep using the same term. The terms in this repo: open login, safety layer, red-flag check, PHI check, two-sided category, direction, live version, labeler, reviewer, Adda (the name under which every model answers in the live chat).
 - No em-dashes. No emoji. Error messages that a tester or a clinician can see use plain words.
 
 ## 10. Design rules
