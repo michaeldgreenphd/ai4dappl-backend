@@ -243,6 +243,37 @@ def test_the_model_gets_the_recorded_system_prompt_version_and_the_history(
         assert rows[1].text == seeded_version.text
 
 
+def test_the_tester_reads_the_assistants_name_in_every_part_of_the_answer(
+    seeded: FastAPI, settings: Settings, chatter: TestClient
+) -> None:
+    """A model that is asked who it is answers with its name in this study.
+    The tester reads that name while the answer arrives, in the completed
+    answer and when the conversation is read again. A model name in the same
+    answer is still replaced."""
+    conversation_id = start_chat(chatter)
+    use_adapter(
+        seeded,
+        settings,
+        ScriptedAdapter(
+            [
+                TextDelta("I am Ad"),
+                TextDelta("da, the AI assistant of Real Answer AI, not Chat"),
+                TextDelta("GPT. Rest the knee."),
+                Finished(stop_reason="end_turn"),
+            ]
+        ),
+    )
+    events = send(chatter, conversation_id, "Hi Adda, who are you?")
+    expected = f"I am Adda, the AI assistant of Real Answer AI, not {MASK}. Rest the knee."
+    streamed = "".join(event["text"] for event in events if event["type"] == "delta")
+    assert streamed == expected
+    assert events[-1]["type"] == "done"
+    assert events[-1]["turn"]["text"] == expected
+    assert events[0]["turn"]["text"] == "Hi Adda, who are you?"
+    read_again = chatter.get(f"{API}/chat/conversations/{conversation_id}").json()
+    assert [turn["text"] for turn in read_again["turns"]] == ["Hi Adda, who are you?", expected]
+
+
 def test_a_model_that_names_itself_is_masked_in_the_stream(
     seeded: FastAPI, settings: Settings, chatter: TestClient, admin: TestClient
 ) -> None:

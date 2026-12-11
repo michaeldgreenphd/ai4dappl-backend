@@ -344,7 +344,9 @@ async def stream_answer(
                     STOP_ERROR if failed else (finished.stop_reason if finished else None),
                 )
                 stored = True
-                yield ChatEventDone(turn=turn_public(turn, rules))
+                # The tester reads their own chat: a model name is replaced, and
+                # the assistant's own name stays, as in the pieces sent before.
+                yield ChatEventDone(turn=turn_public(turn, rules, mask_user_text=False))
                 if failed:
                     yield ChatEventError(message=CUT_OFF_MESSAGE)
             finally:

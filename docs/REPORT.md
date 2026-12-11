@@ -102,7 +102,7 @@ Every command below was run on 10 December 2026 on the final code of each repo.
 
 | Repo | Check | Result |
 |---|---|---|
-| Backend | `make test` (pytest) | 349 tests passed, 0 failed, 0 skipped |
+| Backend | `make test` (pytest) | 350 tests passed, 0 failed, 0 skipped |
 | Backend | `make lint` (ruff, format check, mypy on 73 source files) | passed |
 | Backend | `make scan` (keys and PHI patterns) | no findings |
 | Frontend | `npm test` (Vitest, 7 files) | 65 tests passed, 0 failed, 0 skipped |
