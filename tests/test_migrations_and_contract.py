@@ -22,3 +22,27 @@ def test_committed_contract_matches_the_app() -> None:
     from scripts.export_openapi import OUTPUT, render
 
     assert OUTPUT.read_text(encoding="utf-8") == render(), "Run `make openapi`."
+
+
+def test_both_downloads_describe_the_serialized_record_per_line() -> None:
+    import json
+
+    from app.export.records import ExportRecord
+    from scripts.export_openapi import render
+
+    spec = json.loads(render())
+    for suffix in ("/admin/exports/{job_id}/download", "/export/jobs/{job_id}/records"):
+        response = spec["paths"]["/api/v1" + suffix]["get"]["responses"]["200"]
+        assert set(response["content"]) == {"application/x-ndjson"}
+        media = response["content"]["application/x-ndjson"]
+        assert media["schema"]["type"] == "string"
+        assert media["x-item-schema"] == {"$ref": "#/components/schemas/ExportRecord"}
+
+    record = ExportRecord.model_json_schema(
+        mode="serialization", ref_template="#/components/schemas/{model}"
+    )
+    schemas = spec["components"]["schemas"]
+    for name, definition in record.pop("$defs").items():
+        assert schemas[name] == definition
+    assert schemas["ExportRecord"] == record
+    assert schemas["ExportRecord"]["properties"]["labels"]["items"]["$ref"].endswith("/ExportLabel")

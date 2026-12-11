@@ -8,6 +8,7 @@ from app.auth.provider import get_auth_provider
 from app.branding import PRODUCT_NAME
 from app.config import Settings, check_startup, get_settings
 from app.db import make_engine, make_session_factory
+from app.export.records import ExportRecord
 from app.providers.registry import ProviderRegistry
 from app.routers import ROUTERS
 
@@ -43,4 +44,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for router in ROUTERS:
         app.include_router(router, prefix=API_PREFIX)
+
+    # StreamingResponse has no JSON response model. Register the schema of a
+    # single line in the same document served at /openapi.json and used by CI.
+    schemas = app.openapi()["components"]["schemas"]
+    record = ExportRecord.model_json_schema(
+        mode="serialization", ref_template="#/components/schemas/{model}"
+    )
+    definitions = record.pop("$defs")
+    definitions["ExportRecord"] = record
+    for name, schema in definitions.items():
+        if schemas.setdefault(name, schema) != schema:
+            raise ValueError(f"Conflicting OpenAPI definition for {name}")
     return app

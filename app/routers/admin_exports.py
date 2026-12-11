@@ -16,6 +16,15 @@ from app.schemas.admin import ExportIn, ExportJobOut, ExportJobsOut
 router = APIRouter(prefix="/admin/exports", tags=["admin: export"])
 
 JSONL_MEDIA_TYPE = "application/x-ndjson"
+RECORD_STREAM = {
+    "description": "One JSON object of type ExportRecord per line, separated by newlines.",
+    "content": {
+        JSONL_MEDIA_TYPE: {
+            "schema": {"type": "string"},
+            "x-item-schema": {"$ref": "#/components/schemas/ExportRecord"},
+        }
+    },
+}
 NO_FILE = "The file of this export is not on the server. Create the export again."
 
 
@@ -72,7 +81,7 @@ def create_export(
     "/{job_id}/download",
     summary="Download the file of an export",
     response_class=StreamingResponse,
-    responses={200: {"content": {JSONL_MEDIA_TYPE: {}}, "description": "One record per line."}},
+    responses={200: RECORD_STREAM},
 )
 def download_export(
     job_id: int, db: DbSession, settings: AppSettings, _admin: AdminUser
