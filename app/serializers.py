@@ -6,7 +6,7 @@ identity. Assistant text is masked on the way out.
 
 from app.enums import TurnRole
 from app.models import CategoryProposal, Conversation, Label, Review, TaxonomyVersion, Turn
-from app.safety.identity import mask_model_identity
+from app.safety.identity import mask_for_blind_reading, mask_model_identity
 from app.safety.red_flags import RedFlagRules
 from app.schemas.public import (
     CategoryOut,
@@ -25,8 +25,12 @@ from app.schemas.public import (
 def turn_public(turn: Turn, rules: RedFlagRules, *, mask_user_text: bool = True) -> TurnPublic:
     """mask_user_text is false only in the chat, where a tester reads back their
     own message. Labelers and reviewers get user text masked as well, because a
-    patient who writes "ChatGPT, what should I do" names the model."""
-    if turn.role == TurnRole.ASSISTANT or mask_user_text:
+    patient who writes "ChatGPT, what should I do" names the model. They also
+    get the names of this platform and of its assistant masked in every turn,
+    so that a live chat reads like an uploaded conversation."""
+    if mask_user_text:
+        text = mask_for_blind_reading(turn.text)
+    elif turn.role == TurnRole.ASSISTANT:
         text = mask_model_identity(turn.text)
     else:
         text = turn.text
@@ -49,9 +53,10 @@ def turn_public(turn: Turn, rules: RedFlagRules, *, mask_user_text: bool = True)
 def conversation_public(
     conversation: Conversation, rules: RedFlagRules, *, mask_user_text: bool = True
 ) -> ConversationPublic:
+    mask = mask_for_blind_reading if mask_user_text else mask_model_identity
     return ConversationPublic(
         id=conversation.id,
-        title=mask_model_identity(conversation.title),
+        title=mask(conversation.title),
         source=conversation.source,
         status=conversation.status,
         created_at=conversation.created_at,
@@ -62,9 +67,10 @@ def conversation_public(
 
 
 def conversation_summary(conversation: Conversation, user_id: int) -> ConversationSummary:
+    """A row of the labeler's list. The title gets the masking of a blind reader."""
     return ConversationSummary(
         id=conversation.id,
-        title=mask_model_identity(conversation.title),
+        title=mask_for_blind_reading(conversation.title),
         source=conversation.source,
         created_at=conversation.created_at,
         turn_count=len(conversation.turns),

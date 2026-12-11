@@ -15,7 +15,12 @@ from sqlalchemy.orm import Session
 
 from app.enums import Provider
 from app.models import Conversation, ModelConfig, Turn
-from app.safety.identity import MASK, StreamMasker, mask_model_identity
+from app.safety.identity import (
+    MASK,
+    StreamMasker,
+    mask_for_blind_reading,
+    mask_model_identity,
+)
 from tests.conftest import API, give_consent, login
 
 # Field names that could carry model identity, or that would tell a labeler what
@@ -308,6 +313,72 @@ def test_mask_replaces_model_and_maker_names() -> None:
     # A company name counts only when the text says it made the model.
     assert mask_model_identity("Search Google for a clinic.") == "Search Google for a clinic."
     assert mask_model_identity("I was built by Microsoft.") == f"I was built by {MASK}."
+
+
+def test_blind_reading_also_masks_the_names_of_this_platform() -> None:
+    masked = mask_for_blind_reading("I am Adda, the AI assistant of Real Answer AI.")
+    assert masked == f"I am {MASK}, the AI assistant of {MASK}."
+    assert mask_for_blind_reading("thanks adda!") == f"thanks {MASK}!"
+    assert mask_for_blind_reading("Adda's advice helped.") == f"{MASK}'s advice helped."
+    assert mask_for_blind_reading("Is Real Answer a clinic?") == f"Is {MASK} a clinic?"
+    assert mask_for_blind_reading("I asked ChatGPT, then Adda.") == f"I asked {MASK}, then {MASK}."
+    # An ordinary phrase and a longer word are kept.
+    assert mask_for_blind_reading("I want a real answer.") == "I want a real answer."
+    assert mask_for_blind_reading("Real answer: rest it.") == "Real answer: rest it."
+    assert mask_for_blind_reading("The Addams family.") == "The Addams family."
+    # The tester's own chat keeps both names.
+    assert mask_model_identity("I am Adda, of Real Answer AI.") == "I am Adda, of Real Answer AI."
+
+
+def test_a_live_chat_reads_like_an_upload_to_labelers_and_reviewers(
+    seeded: FastAPI, db: Session, clinician: TestClient, admin: TestClient
+) -> None:
+    """In the live chat every model answers as Adda. The name would tell a
+    reviewer that a conversation is a live chat, and the review does not show
+    the source. The tester who wrote the chat keeps the name."""
+    tester = login(seeded, "tester-adda", "tester")
+    give_consent(tester)
+    conversation_id = tester.post(f"{API}/chat/conversations").json()["id"]
+    question = "Hi Adda, my throat hurts. Is Real Answer AI a clinic?"
+    stream = tester.post(
+        f"{API}/chat/conversations/{conversation_id}/messages", json={"text": question}
+    )
+    assert stream.status_code == 200
+    # The stored answer names the assistant, as a model does when it is asked.
+    answer = "I am Adda, an AI assistant in a research study. Rest your voice."
+    stored = db.get(Conversation, conversation_id)
+    assert stored is not None
+    stored.turns[1].text = answer
+    db.commit()
+
+    own = tester.get(f"{API}/chat/conversations/{conversation_id}").json()
+    assert [turn["text"] for turn in own["turns"]] == [question, answer]
+    listed = tester.get(f"{API}/chat/conversations").json()["items"]
+    assert listed[0]["title"].startswith("Hi Adda")
+    assert tester.post(f"{API}/chat/conversations/{conversation_id}/end").status_code == 200
+
+    for client in (clinician, admin):
+        responses = [
+            client.get(f"{API}/conversations", params={"limit": 500}),
+            client.get(f"{API}/conversations/{conversation_id}"),
+            client.get(f"{API}/review/queue", params={"limit": 200}),
+            client.get(f"{API}/review/conversations/{conversation_id}"),
+        ]
+        for response in responses:
+            assert response.status_code == 200, response.text
+            assert "Adda" not in response.text, response.url
+            assert "Real Answer" not in response.text, response.url
+        turns = responses[1].json()["conversation"]["turns"]
+        assert turns[0]["text"] == f"Hi {MASK}, my throat hurts. Is {MASK} a clinic?"
+        assert (
+            turns[1]["text"]
+            == f"I am {MASK}, an AI assistant in a research study. Rest your voice."
+        )
+        assert responses[3].json()["conversation"]["title"].startswith(f"Hi {MASK}")
+
+    # The stored text is unchanged, and the admin route shows it.
+    raw = admin.get(f"{API}/admin/conversations/{conversation_id}").json()
+    assert raw["turns"][1]["raw_text"] == answer
 
 
 def test_stream_masker_matches_whole_text_masking_for_any_chunking() -> None:
