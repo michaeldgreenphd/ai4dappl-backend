@@ -75,3 +75,7 @@ The product is called Real Answer AI since 2026-12-11, and its chat assistant is
 ## Left
 
 Nothing from the plan. `docs/REPORT.md` is the final report for both repos: what works, how to run it, the pages, the test results, the known gaps, the categories that were hard to tell apart and the decisions for the researchers.
+
+### Agreement intervals
+
+AgreementRow has two nullable bounds and a reason for withholding the interval. D63 records the assumptions and the threshold. Tests cover balanced and unequal margins, exchanged positions, sparse counts, undefined kappa and zero variance. No labels, grades or prompts changed.

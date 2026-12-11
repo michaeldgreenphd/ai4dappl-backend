@@ -63,6 +63,11 @@
             "title": "First Only",
             "type": "integer"
           },
+          "interval_note": {
+            "default": "",
+            "title": "Interval Note",
+            "type": "string"
+          },
           "kappa": {
             "anyOf": [
               {
@@ -73,6 +78,28 @@
               }
             ],
             "title": "Kappa"
+          },
+          "kappa_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kappa High"
+          },
+          "kappa_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kappa Low"
           },
           "key": {
             "title": "Key",
