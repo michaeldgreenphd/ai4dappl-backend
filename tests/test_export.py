@@ -309,7 +309,7 @@ def test_a_live_chat_record_names_the_model_and_the_red_flag_hits(
     assert record["model"]["kind"] == "rotation"
     assert record["model"]["label"] == conversation.assigned_model.label
     assert record["model"]["provider"] == "mock"
-    assert record["model"]["system_prompt_version"] == 1
+    assert record["model"]["system_prompt_version"] == 2
     assert record["consent"]["basis"] == "tester_consent"
     assert record["turns"][0]["red_flag_hits"] == [{"rule_id": "chest_pain", "rules_version": "1"}]
     assert record["turns"][1]["red_flag_hits"] == []

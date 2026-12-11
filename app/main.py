@@ -5,6 +5,7 @@ import random
 from fastapi import FastAPI
 
 from app.auth.provider import get_auth_provider
+from app.branding import PRODUCT_NAME
 from app.config import Settings, check_startup, get_settings
 from app.db import make_engine, make_session_factory
 from app.providers.registry import ProviderRegistry
@@ -20,10 +21,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     check_startup(settings)
 
     app = FastAPI(
-        title="AI for People API",
+        title=f"{PRODUCT_NAME} API",
         version=API_VERSION,
         description=(
-            "API of AI for People, a research platform for patient-facing medical AI. "
+            f"API of {PRODUCT_NAME}, a research platform for patient-facing medical AI. "
             "A research tool, not a clinical service."
         ),
         openapi_url=f"{API_PREFIX}/openapi.json",

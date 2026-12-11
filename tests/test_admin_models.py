@@ -186,7 +186,8 @@ def test_a_model_that_conversations_use_keeps_its_call_settings(
 
 def test_system_prompt_versions(admin: TestClient) -> None:
     listed = admin.get(f"{API}/admin/system-prompts").json()
-    assert [(row["version"], row["is_active"]) for row in listed] == [(1, True)]
+    # A new database starts with the newest seed version. The older one is kept.
+    assert [(row["version"], row["is_active"]) for row in listed] == [(2, True), (1, False)]
     too_short = admin.post(f"{API}/admin/system-prompts", json={"text": "Be nice."})
     assert too_short.status_code == 422
     added = admin.post(
@@ -195,7 +196,11 @@ def test_system_prompt_versions(admin: TestClient) -> None:
     )
     assert added.status_code == 201
     listed = admin.get(f"{API}/admin/system-prompts").json()
-    assert [(row["version"], row["is_active"]) for row in listed] == [(2, True), (1, False)]
+    assert [(row["version"], row["is_active"]) for row in listed] == [
+        (3, True),
+        (2, False),
+        (1, False),
+    ]
     assert listed[0]["note"] == "why"
 
 

@@ -1,7 +1,7 @@
 [project]
 name = "ai4dappl-backend"
 version = "0.1.0"
-description = "Backend for AI for People, a research platform for patient-facing medical AI"
+description = "Backend for Real Answer AI, a research platform for patient-facing medical AI"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

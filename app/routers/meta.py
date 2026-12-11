@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.auth.deps import AppSettings, DbSession
+from app.branding import PRODUCT_NAME
 from app.chat.consent import load_consent_document
 from app.schemas.public import MetaOut
 from app.taxonomy.loader import get_live_version
@@ -19,7 +20,7 @@ def get_meta(db: DbSession, settings: AppSettings) -> MetaOut:
     except FileNotFoundError:
         consent_version = None
     return MetaOut(
-        product="AI for People",
+        product=PRODUCT_NAME,
         api_version=API_VERSION,
         environment=settings.app_env,
         auth_mode=settings.auth_mode,
