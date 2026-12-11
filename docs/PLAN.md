@@ -59,7 +59,7 @@ All paths start with `/api/v1`. "Public schema" means a schema without model ide
 
 | Path | Heading (the question the page answers) | Role |
 |---|---|---|
-| `/login` | AI for People | anyone |
+| `/login` | Real Answer AI | anyone |
 | `/admin` | What needs attention? | admin |
 | `/admin/upload` | Add conversations | admin |
 | `/conversations` | Which conversations need labels? | admin, clinician |
