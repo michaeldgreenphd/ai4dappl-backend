@@ -200,3 +200,40 @@ def test_agreement_counts_two_real_reviews(seeded: FastAPI, admin: TestClient) -
     # One conversation cannot show variation, so kappa is not defined.
     assert rows["A1"]["kappa"] is None
     assert rows["A1"]["note"]
+
+
+def test_interval_for_independent_balanced_choices() -> None:
+    from app.review.agreement import _row
+
+    # All four cells are 1/4. The centred derivative is +1 or -1,
+    # so variance is 1/n. At n=100 the standard error is 0.1.
+    row = _row("example", "Synthetic", None, pairs(25, 25, 25, 25))
+    assert row.kappa == 0.0
+    assert row.kappa_low == pytest.approx(-0.19599639845)
+    assert row.kappa_high == pytest.approx(0.19599639845)
+    assert not row.interval_note
+
+
+@pytest.mark.parametrize(
+    "cells", [(0, 0, 0, 0), (0, 0, 0, 50), (2, 1, 3, 44), (6, 0, 0, 94), (0, 50, 50, 0)]
+)
+def test_interval_withheld_with_reason(cells: tuple[int, int, int, int]) -> None:
+    from app.review.agreement import _row
+
+    row = _row("example", "Synthetic", None, pairs(*cells))
+    assert row.kappa_low is row.kappa_high is None
+    assert row.interval_note
+    assert row.kappa == cohen_kappa(pairs(*cells))
+
+
+def test_unequal_margins_and_swapping_review_positions() -> None:
+    from app.review.agreement import _row
+
+    # For (40,10,20,30), Po=.7, Pe=.5 and kappa=.4.
+    # Centred derivatives are .48, -1.52, -1.28 and .72.
+    row = _row("example", "Synthetic", None, pairs(40, 10, 20, 30))
+    swapped = _row("example", "Synthetic", None, pairs(40, 20, 10, 30))
+    variance = (0.4 * 0.48**2 + 0.1 * 1.52**2 + 0.2 * 1.28**2 + 0.3 * 0.72**2) / 100
+    assert row.kappa_low == pytest.approx(0.4 - 1.9599639845 * variance**0.5)
+    assert row.kappa_high == pytest.approx(0.4 + 1.9599639845 * variance**0.5)
+    assert (row.kappa_low, row.kappa_high) == pytest.approx((swapped.kappa_low, swapped.kappa_high))

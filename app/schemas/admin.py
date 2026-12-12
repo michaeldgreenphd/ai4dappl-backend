@@ -392,6 +392,10 @@ class AgreementRow(Schema):
     neither: int
     percent_agreement: float | None
     kappa: float | None
+    # Bounds apply to unweighted binary label agreement only.
+    kappa_low: float | None = None
+    kappa_high: float | None = None
+    interval_note: str = ""
     # Why kappa is null, when it is.
     note: str = ""
 

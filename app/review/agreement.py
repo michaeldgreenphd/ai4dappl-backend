@@ -20,6 +20,8 @@ Limits, which the admin page repeats:
 from collections import Counter
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass, field
+from math import sqrt
+from statistics import NormalDist
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -37,7 +39,10 @@ METHOD_NOTE = (
     "conversation to the next. A reviewer who saved a review without a label for a category "
     "counts as not having applied it. Labels are matched by category code. Kappa is not "
     "defined when both reviewers gave the same answer in every conversation, and with few "
-    "conversations one changed answer moves it a lot."
+    "conversations one changed answer moves it a lot. The approximate 95% intervals for "
+    "label kappa use the multinomial delta method. They assume independent conversations "
+    "and do not account for repeated reviewers. We withhold the interval if either review "
+    "position has fewer than five uses or five non-uses of the label, or no estimated variance."
 )
 UNDEFINED_NO_VARIATION = (
     "Kappa is not defined: both reviewers gave the same answer in every conversation."
@@ -135,6 +140,42 @@ def reviewer_pairs(db: Session, *, include_seed: bool) -> list[tuple[_Rater, _Ra
     return pairs
 
 
+def label_interval(
+    counts: Counter[Pair], kappa: float | None
+) -> tuple[float | None, float | None, str]:
+    """Pointwise normal limits for kappa over independent paired conversations.
+
+    The four cells have a multinomial distribution. The gradient with respect
+    to a cell uses the two opposite margins in the chance agreement term.
+    See the derivation and limits in docs/DECISIONS.md, D63.
+    """
+    if kappa is None:
+        return None, None, "No interval because kappa is undefined."
+    n = counts.total()
+    first = counts[True, True] + counts[True, False]
+    second = counts[True, True] + counts[False, True]
+    if min(first, second, n - first, n - second) < 5:
+        return None, None, "Too few labels or non-uses for an interval."
+    row = (1 - first / n, first / n)
+    column = (1 - second / n, second / n)
+    chance = row[0] * column[0] + row[1] * column[1]
+    # Centre the gradient to include the covariance between cells.
+    terms = [
+        (
+            counts[bool(i), bool(j)] / n,
+            (float(i == j) - (1 - kappa) * (column[i] + row[j])) / (1 - chance),
+        )
+        for i in range(2)
+        for j in range(2)
+    ]
+    centre = sum(p * gradient for p, gradient in terms)
+    variance = sum(p * (gradient - centre) ** 2 for p, gradient in terms) / n
+    if variance <= 1e-15:
+        return None, None, "No interval because the estimated variance is zero."
+    margin = NormalDist().inv_cdf(0.975) * sqrt(variance)
+    return max(-1.0, kappa - margin), min(1.0, kappa + margin), ""
+
+
 def _row(key: str, name: str, layer_code: str | None, applied: Sequence[Pair]) -> AgreementRow:
     counts = Counter(applied)
     kappa = cohen_kappa(applied)
@@ -143,7 +184,11 @@ def _row(key: str, name: str, layer_code: str | None, applied: Sequence[Pair]) -
         note = UNDEFINED_NO_DATA
     elif kappa is None:
         note = UNDEFINED_NO_VARIATION
+    low, high, reason = label_interval(counts, kappa)
     return AgreementRow(
+        kappa_low=low,
+        kappa_high=high,
+        interval_note=reason,
         key=key,
         name=name,
         layer_code=layer_code,
