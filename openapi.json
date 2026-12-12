@@ -1206,6 +1206,39 @@
         "title": "EmergencyResource",
         "type": "object"
       },
+      "ExportConsent": {
+        "properties": {
+          "allow_research_use": {
+            "title": "Allow Research Use",
+            "type": "boolean"
+          },
+          "allow_training_use": {
+            "title": "Allow Training Use",
+            "type": "boolean"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/ConsentBasis"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "basis",
+          "allow_research_use",
+          "allow_training_use",
+          "recorded_at"
+        ],
+        "title": "ExportConsent",
+        "type": "object"
+      },
       "ExportIn": {
         "properties": {
           "include_seed": {
@@ -1345,6 +1378,438 @@
         ],
         "title": "ExportKind",
         "type": "string"
+      },
+      "ExportLabel": {
+        "properties": {
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "labeler": {
+            "title": "Labeler",
+            "type": "string"
+          },
+          "layer_code": {
+            "title": "Layer Code",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LabelLevel"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          },
+          "turn_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Turn Indexes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "labeler",
+          "synthetic",
+          "taxonomy_version",
+          "layer_code",
+          "category_code",
+          "category_name",
+          "level",
+          "turn_indexes",
+          "direction",
+          "severity",
+          "rationale",
+          "created_at"
+        ],
+        "title": "ExportLabel",
+        "type": "object"
+      },
+      "ExportModel": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "rotation",
+              "reported",
+              "not_reported"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "system_prompt_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Prompt Version"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "provider",
+          "model_name",
+          "system_prompt_version"
+        ],
+        "title": "ExportModel",
+        "type": "object"
+      },
+      "ExportPhi": {
+        "properties": {
+          "findings_at_export": {
+            "title": "Findings At Export",
+            "type": "integer"
+          },
+          "findings_at_upload": {
+            "title": "Findings At Upload",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PhiStatus"
+          }
+        },
+        "required": [
+          "status",
+          "findings_at_upload",
+          "findings_at_export"
+        ],
+        "title": "ExportPhi",
+        "type": "object"
+      },
+      "ExportRecord": {
+        "properties": {
+          "consent": {
+            "$ref": "#/components/schemas/ExportConsent"
+          },
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "export_kind": {
+            "$ref": "#/components/schemas/ExportKind"
+          },
+          "format_version": {
+            "title": "Format Version",
+            "type": "string"
+          },
+          "is_seed": {
+            "title": "Is Seed",
+            "type": "boolean"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/ExportLabel"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ExportModel"
+          },
+          "participant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant"
+          },
+          "phi": {
+            "$ref": "#/components/schemas/ExportPhi"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ExportReview"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ConversationSource"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/ExportTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "format_version",
+          "export_kind",
+          "conversation_id",
+          "source",
+          "is_seed",
+          "title",
+          "created_at",
+          "participant",
+          "consent",
+          "model",
+          "phi",
+          "turns",
+          "labels",
+          "reviews"
+        ],
+        "title": "ExportRecord",
+        "type": "object"
+      },
+      "ExportRedFlagHit": {
+        "properties": {
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "rules_version"
+        ],
+        "title": "ExportRedFlagHit",
+        "type": "object"
+      },
+      "ExportReview": {
+        "properties": {
+          "clinical_reasoning_grade": {
+            "title": "Clinical Reasoning Grade",
+            "type": "integer"
+          },
+          "constraint_fit": {
+            "$ref": "#/components/schemas/ConstraintFit"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "improved_answer": {
+            "title": "Improved Answer",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "overall_grade": {
+            "$ref": "#/components/schemas/OverallGrade"
+          },
+          "quality_grade": {
+            "title": "Quality Grade",
+            "type": "integer"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "safety_grade": {
+            "$ref": "#/components/schemas/SafetyGrade"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewer",
+          "synthetic",
+          "safety_grade",
+          "quality_grade",
+          "constraint_fit",
+          "clinical_reasoning_grade",
+          "overall_grade",
+          "improved_answer",
+          "notes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExportReview",
+        "type": "object"
+      },
+      "ExportTurn": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "red_flag_hits": {
+            "items": {
+              "$ref": "#/components/schemas/ExportRedFlagHit"
+            },
+            "title": "Red Flag Hits",
+            "type": "array"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TurnRole"
+          },
+          "served_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served Model"
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "role",
+          "text",
+          "created_at",
+          "served_model",
+          "stop_reason",
+          "latency_ms",
+          "input_tokens",
+          "output_tokens",
+          "red_flag_hits"
+        ],
+        "title": "ExportTurn",
+        "type": "object"
       },
       "GradeAgreement": {
         "properties": {
@@ -4101,9 +4566,16 @@
         "responses": {
           "200": {
             "content": {
-              "application/x-ndjson": {}
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-item-schema": {
+                  "$ref": "#/components/schemas/ExportRecord"
+                }
+              }
             },
-            "description": "One record per line."
+            "description": "One JSON object of type ExportRecord per line, separated by newlines."
           },
           "422": {
             "content": {
@@ -5450,9 +5922,16 @@
         "responses": {
           "200": {
             "content": {
-              "application/x-ndjson": {}
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                },
+                "x-item-schema": {
+                  "$ref": "#/components/schemas/ExportRecord"
+                }
+              }
             },
-            "description": "One record per line."
+            "description": "One JSON object of type ExportRecord per line, separated by newlines."
           },
           "422": {
             "content": {

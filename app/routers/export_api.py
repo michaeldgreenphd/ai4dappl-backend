@@ -13,7 +13,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.auth.deps import AppSettings, DbSession
-from app.routers.admin_exports import JSONL_MEDIA_TYPE, list_jobs, records_response
+from app.routers.admin_exports import RECORD_STREAM, list_jobs, records_response
 from app.schemas.admin import ExportJobsOut
 
 bearer = HTTPBearer(auto_error=False, description="The value of EXPORT_API_TOKEN.")
@@ -52,7 +52,7 @@ def get_jobs(db: DbSession, settings: AppSettings) -> ExportJobsOut:
     "/jobs/{job_id}/records",
     summary="The records of an export as JSONL",
     response_class=StreamingResponse,
-    responses={200: {"content": {JSONL_MEDIA_TYPE: {}}, "description": "One record per line."}},
+    responses={200: RECORD_STREAM},
 )
 def get_records(job_id: int, db: DbSession, settings: AppSettings) -> StreamingResponse:
     """A record is left out when its consent was withdrawn after the file was written."""

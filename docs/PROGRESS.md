@@ -79,3 +79,7 @@ Nothing from the plan. `docs/REPORT.md` is the final report for both repos: what
 ### Agreement intervals
 
 AgreementRow has two nullable bounds and a reason for withholding the interval. D63 records the assumptions and the threshold. Tests cover balanced and unequal margins, exchanged positions, sparse counts, undefined kappa and zero variance. No labels, grades or prompts changed.
+
+### Export contract
+
+D64 adds the saved record and its nested types to the generated contract for both download routes. The contract test compares all nested definitions with the serialization model. No new export fields or data.
